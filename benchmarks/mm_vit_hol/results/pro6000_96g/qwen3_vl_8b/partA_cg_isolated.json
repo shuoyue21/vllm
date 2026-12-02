@@ -1,0 +1,138 @@
+{
+  "model_key": "qwen3_vl_8b",
+  "display_name": "Qwen3-VL-8B-Instruct",
+  "family": "qwen3_vl",
+  "model_path": "/tmp/vllm_issue69844_models/qwen3_vl_8b",
+  "cudagraph_mm_encoder": true,
+  "env": {
+    "hostname": "1de63a580566",
+    "torch_version": "2.14.0+cu130",
+    "cuda_version": "13.0",
+    "vllm_version": "0.34.0",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_sm": "sm_120",
+    "gpu_vram_mib": 97250.1,
+    "gpu_free_mib_at_start": 5206.6,
+    "gpu_sm_count": 188,
+    "git_commit": "f521dbd"
+  },
+  "isolated_cases": {
+    "img_1024x1024": {
+      "modality": "image",
+      "prompt_tokens_total": 1037,
+      "vit_p50_ms": 29.181,
+      "vit_p95_ms": 29.243,
+      "step_total_p50_ms": 80.674,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "img_1920x1080": {
+      "modality": "image",
+      "prompt_tokens_total": 2053,
+      "vit_p50_ms": 66.222,
+      "vit_p95_ms": 66.63,
+      "step_total_p50_ms": 168.19,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "img_2048x1400_2k": {
+      "modality": "image",
+      "prompt_tokens_total": 2829,
+      "vit_p50_ms": 100.253,
+      "vit_p95_ms": 100.637,
+      "step_total_p50_ms": 231.35,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "img_3840x2160_4k": {
+      "modality": "image",
+      "prompt_tokens_total": 4093,
+      "vit_p50_ms": 180.073,
+      "vit_p95_ms": 180.451,
+      "step_total_p50_ms": 365.142,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "vid_16f_560": {
+      "modality": "video",
+      "prompt_tokens_total": 2125,
+      "vit_p50_ms": 37.597,
+      "vit_p95_ms": 37.729,
+      "step_total_p50_ms": 141.655,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "vid_32f_560": {
+      "modality": "video",
+      "prompt_tokens_total": 2083,
+      "vit_p50_ms": 36.327,
+      "vit_p95_ms": 36.382,
+      "step_total_p50_ms": 139.813,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "vid_32f_784": {
+      "modality": "video",
+      "prompt_tokens_total": 2083,
+      "vit_p50_ms": 36.042,
+      "vit_p95_ms": 36.457,
+      "step_total_p50_ms": 139.512,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    }
+  },
+  "part_a_unit_chunking": {
+    "vid_16f_560": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for qwen3_vl_8b (video)"
+    },
+    "vid_32f_560": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for qwen3_vl_8b (video)"
+    },
+    "vid_32f_784": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for qwen3_vl_8b (video)"
+    },
+    "vid_32f_784_fullres": {
+      "unit_label": "temporal_slices(t=16,h=50,w=50)",
+      "num_units": 16,
+      "output_tokens": 10000,
+      "monolithic_p50_ms": 191.097,
+      "chunks": {
+        "c1": {
+          "chunk_size": 1,
+          "num_chunks": 16,
+          "chunk_p50_ms": 12.965,
+          "chunk_max_ms": 13.021,
+          "sum_chunks_ms": 207.284,
+          "peak_reduction_pct": 93.19,
+          "compute_overhead_pct": 8.47,
+          "max_abs_diff": 1.4375,
+          "cosine_sim": 0.99824417
+        },
+        "c2": {
+          "chunk_size": 2,
+          "num_chunks": 8,
+          "chunk_p50_ms": 23.295,
+          "chunk_max_ms": 23.376,
+          "sum_chunks_ms": 186.367,
+          "peak_reduction_pct": 87.77,
+          "compute_overhead_pct": -2.47,
+          "max_abs_diff": 0.0,
+          "cosine_sim": 1.00000012
+        },
+        "c4": {
+          "chunk_size": 4,
+          "num_chunks": 4,
+          "chunk_p50_ms": 44.362,
+          "chunk_max_ms": 44.442,
+          "sum_chunks_ms": 177.524,
+          "peak_reduction_pct": 76.74,
+          "compute_overhead_pct": -7.1,
+          "max_abs_diff": 0.0,
+          "cosine_sim": 1.00000012
+        }
+      }
+    }
+  },
+  "peak_reserved_mib": 23304.0
+}

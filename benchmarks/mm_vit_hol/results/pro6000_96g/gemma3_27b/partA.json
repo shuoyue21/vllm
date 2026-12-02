@@ -1,0 +1,132 @@
+{
+  "model_key": "gemma3_27b",
+  "display_name": "Gemma-3-27B-IT",
+  "model_path": "/tmp/vllm_issue69844_models/gemma3_27b",
+  "cudagraph_mm_encoder": false,
+  "env": {
+    "hostname": "1de63a580566",
+    "torch_version": "2.14.0+cu130",
+    "cuda_version": "13.0",
+    "vllm_version": "0.34.0",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_sm": "sm_120",
+    "gpu_vram_mib": 97250.1,
+    "gpu_free_mib_at_start": 96136.6,
+    "gpu_sm_count": 188,
+    "git_commit": "f521dbd"
+  },
+  "modes": {
+    "isolated": {
+      "model_key": "gemma3_27b",
+      "display_name": "Gemma-3-27B-IT",
+      "family": "gemma3",
+      "model_path": "/tmp/vllm_issue69844_models/gemma3_27b",
+      "cudagraph_mm_encoder": false,
+      "env": {
+        "hostname": "1de63a580566",
+        "torch_version": "2.14.0+cu130",
+        "cuda_version": "13.0",
+        "vllm_version": "0.34.0",
+        "cuda_visible_devices": "0",
+        "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "gpu_sm": "sm_120",
+        "gpu_vram_mib": 97250.1,
+        "gpu_free_mib_at_start": 6443.2,
+        "gpu_sm_count": 188,
+        "git_commit": "31504f1"
+      },
+      "isolated_cases": {
+        "img_1024x1024": {
+          "modality": "image",
+          "prompt_tokens_total": 272,
+          "vit_p50_ms": 22.408,
+          "vit_p95_ms": 23.087,
+          "step_total_p50_ms": 88.009
+        },
+        "img_1920x1080": {
+          "modality": "image",
+          "prompt_tokens_total": 811,
+          "vit_p50_ms": 64.068,
+          "vit_p95_ms": 64.821,
+          "step_total_p50_ms": 201.735
+        },
+        "img_2048x1400_2k": {
+          "modality": "image",
+          "prompt_tokens_total": 811,
+          "vit_p50_ms": 63.67,
+          "vit_p95_ms": 64.132,
+          "step_total_p50_ms": 201.428
+        },
+        "img_3840x2160_4k": {
+          "modality": "image",
+          "prompt_tokens_total": 811,
+          "vit_p50_ms": 64.048,
+          "vit_p95_ms": 64.321,
+          "step_total_p50_ms": 201.842
+        }
+      },
+      "part_a_unit_chunking": {
+        "img_4k_tiles": {
+          "unit_label": "pan_scan_crops(n=3,shape=[3, 896, 896])",
+          "num_units": 3,
+          "output_tokens": 768,
+          "monolithic_p50_ms": 60.699,
+          "chunks": {
+            "c1": {
+              "chunk_size": 1,
+              "num_chunks": 3,
+              "chunk_p50_ms": 20.932,
+              "chunk_max_ms": 20.937,
+              "sum_chunks_ms": 62.767,
+              "peak_reduction_pct": 65.51,
+              "compute_overhead_pct": 3.41,
+              "max_abs_diff": 2.8125,
+              "cosine_sim": 0.99964148
+            },
+            "c2": {
+              "chunk_size": 2,
+              "num_chunks": 2,
+              "chunk_p50_ms": 20.935,
+              "chunk_max_ms": 39.539,
+              "sum_chunks_ms": 60.474,
+              "peak_reduction_pct": 34.86,
+              "compute_overhead_pct": -0.37,
+              "max_abs_diff": 1.78125,
+              "cosine_sim": 0.99960667
+            }
+          }
+        }
+      },
+      "peak_reserved_mib": 53910.0
+    },
+    "decode_only": {
+      "model_key": "gemma3_27b",
+      "display_name": "Gemma-3-27B-IT",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "none",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 39.379,
+      "decode_gpu_itl_p95_ms": 39.528,
+      "decode_gpu_itl_p99_ms": 39.545,
+      "decode_gpu_itl_max_ms": 39.549,
+      "vit_spike_p50_ms": 0.0,
+      "vit_share_of_spike_step_p50": 0.0,
+      "peak_reserved_mib": 53934.0
+    },
+    "coloc_256_4k_img": {
+      "model_key": "gemma3_27b",
+      "display_name": "Gemma-3-27B-IT",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "img_4k",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 39.219,
+      "decode_gpu_itl_p95_ms": 203.617,
+      "decode_gpu_itl_p99_ms": 204.484,
+      "decode_gpu_itl_max_ms": 720.347,
+      "vit_spike_p50_ms": 64.669,
+      "vit_share_of_spike_step_p50": 0.3161,
+      "peak_reserved_mib": 53934.0
+    }
+  }
+}

@@ -1,0 +1,228 @@
+{
+  "model_key": "internvl3_5_38b",
+  "display_name": "InternVL3.5-38B-HF",
+  "family": "internvl_hf",
+  "model_path": "/tmp/vllm_issue69844_models/internvl3_5_38b",
+  "payload_modality": "image",
+  "env": {
+    "hostname": "1de63a580566",
+    "torch_version": "2.14.0+cu130",
+    "cuda_version": "13.0",
+    "vllm_version": "0.34.0",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_sm": "sm_120",
+    "gpu_vram_mib": 97250.1,
+    "gpu_free_mib_at_start": 96136.6,
+    "gpu_sm_count": 188,
+    "git_commit": "87ac4b0"
+  },
+  "modes": {
+    "decode_only": {
+      "model_key": "internvl3_5_38b",
+      "display_name": "InternVL3.5-38B-HF",
+      "payload_modality": "image",
+      "mode": "decode_only",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 73698.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 47.484,
+        "p95": 47.712,
+        "p99": 47.731,
+        "max": 48.046,
+        "mean": 47.495
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_compute_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_wall_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "atomic_serial": {
+      "model_key": "internvl3_5_38b",
+      "display_name": "InternVL3.5-38B-HF",
+      "payload_modality": "image",
+      "mode": "atomic_serial",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 74728.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 47.37,
+        "p95": 47.458,
+        "p99": 460.141,
+        "max": 460.862,
+        "mean": 56.608
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 48,
+        "p50": 459.872,
+        "p95": 460.862,
+        "p99": 460.862,
+        "max": 460.862,
+        "mean": 460.063
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 412.301,
+        "p95": 413.468,
+        "p99": 413.468,
+        "max": 413.468,
+        "mean": 412.611
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 412.328,
+        "p95": 413.496,
+        "p99": 413.496,
+        "max": 413.496,
+        "mean": 412.639
+      }
+    },
+    "dual_stream_same_proc": {
+      "model_key": "internvl3_5_38b",
+      "display_name": "InternVL3.5-38B-HF",
+      "payload_modality": "image",
+      "mode": "dual_stream_same_proc",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 75858.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 47.331,
+        "p95": 165.062,
+        "p99": 172.862,
+        "max": 176.475,
+        "mean": 56.36
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 192,
+        "p50": 165.099,
+        "p95": 174.333,
+        "p99": 176.475,
+        "max": 176.475,
+        "mean": 148.22
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 559.978,
+        "p95": 565.323,
+        "p99": 565.323,
+        "max": 565.323,
+        "mean": 561.543
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 560.046,
+        "p95": 565.379,
+        "p99": 565.379,
+        "max": 565.379,
+        "mean": 561.601
+      }
+    },
+    "unit_yield_c2": {
+      "model_key": "internvl3_5_38b",
+      "display_name": "InternVL3.5-38B-HF",
+      "payload_modality": "image",
+      "mode": "unit_yield_c2",
+      "parity_max_diff": 0.21875,
+      "peak_reserved_mib": 74728.0,
+      "stash_mib": 0.0,
+      "unit_label": "tiles(n=9,shape=[3, 448, 448])",
+      "num_units": 9,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 47.349,
+        "p95": 139.465,
+        "p99": 140.021,
+        "max": 140.209,
+        "mean": 56.806
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 240,
+        "p50": 139.439,
+        "p95": 140.098,
+        "p99": 140.209,
+        "max": 140.209,
+        "mean": 131.939
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 422.035,
+        "p95": 423.672,
+        "p99": 423.672,
+        "max": 423.672,
+        "mean": 422.608
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 611.996,
+        "p95": 613.404,
+        "p99": 613.404,
+        "max": 613.404,
+        "mean": 612.286
+      }
+    },
+    "unit_yield_c1": {
+      "model_key": "internvl3_5_38b",
+      "display_name": "InternVL3.5-38B-HF",
+      "payload_modality": "image",
+      "mode": "unit_yield_c1",
+      "parity_max_diff": 0.1875,
+      "peak_reserved_mib": 74728.0,
+      "stash_mib": 0.0,
+      "unit_label": "tiles(n=9,shape=[3, 448, 448])",
+      "num_units": 9,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 47.367,
+        "p95": 101.401,
+        "p99": 101.612,
+        "max": 102.491,
+        "mean": 58.224
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 432,
+        "p50": 101.273,
+        "p95": 101.612,
+        "p99": 102.491,
+        "max": 102.491,
+        "mean": 101.32
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 485.379,
+        "p95": 486.015,
+        "p99": 486.015,
+        "max": 486.015,
+        "mean": 485.426
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 864.008,
+        "p95": 865.383,
+        "p99": 865.383,
+        "max": 865.383,
+        "mean": 864.48
+      }
+    }
+  }
+}

@@ -1,0 +1,101 @@
+{
+  "model_key": "pixtral_12b",
+  "display_name": "Pixtral-12B-2409",
+  "model_path": "/share/shared_weights/Pixtral-12B-2409",
+  "cudagraph_mm_encoder": false,
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "6",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 48119.3,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "modes": {
+    "isolated": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "family": "pixtral",
+      "model_path": "/share/shared_weights/Pixtral-12B-2409",
+      "cudagraph_mm_encoder": false,
+      "env": {
+        "hostname": "test-ESC8000A-E11",
+        "torch_version": "2.14.0+cu126",
+        "cuda_version": "12.6",
+        "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+        "cuda_visible_devices": "6",
+        "gpu_name": "NVIDIA RTX A6000",
+        "gpu_sm": "sm_86",
+        "gpu_vram_mib": 48669.8,
+        "gpu_free_mib_at_start": 3206.4,
+        "gpu_sm_count": 84,
+        "git_commit": "645c182e8a"
+      },
+      "isolated_cases": {
+        "img_1024x1024": {
+          "modality": "image",
+          "prompt_tokens_total": 4167,
+          "vit_p50_ms": 74.403,
+          "vit_p95_ms": 74.793,
+          "step_total_p50_ms": 953.737
+        },
+        "img_1920x1080": {
+          "modality": "image",
+          "prompt_tokens_total": 2347,
+          "vit_p50_ms": 37.565,
+          "vit_p95_ms": 41.402,
+          "step_total_p50_ms": 527.179
+        },
+        "img_2048x1400_2k": {
+          "modality": "image",
+          "prompt_tokens_total": 2867,
+          "vit_p50_ms": 49.642,
+          "vit_p95_ms": 49.864,
+          "step_total_p50_ms": 646.505
+        },
+        "img_3840x2160_4k": {
+          "modality": "image",
+          "prompt_tokens_total": 2347,
+          "vit_p50_ms": 37.651,
+          "vit_p95_ms": 38.074,
+          "step_total_p50_ms": 529.32
+        }
+      },
+      "part_a_unit_chunking": {},
+      "peak_reserved_mib": 24864.0
+    },
+    "decode_only": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "none",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 35.326,
+      "decode_gpu_itl_p95_ms": 35.446,
+      "decode_gpu_itl_p99_ms": 35.558,
+      "decode_gpu_itl_max_ms": 35.663,
+      "vit_spike_p50_ms": 0.0,
+      "vit_share_of_spike_step_p50": 0.0,
+      "peak_reserved_mib": 24884.0
+    },
+    "coloc_256_4k_img": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "max_num_batched_tokens": 256,
+      "heavy_spec": "img_4k",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 43.462,
+      "decode_gpu_itl_p95_ms": 99.667,
+      "decode_gpu_itl_p99_ms": 100.398,
+      "decode_gpu_itl_max_ms": 105.454,
+      "vit_spike_p50_ms": 37.791,
+      "vit_share_of_spike_step_p50": 0.3771,
+      "peak_reserved_mib": 24470.0
+    }
+  }
+}

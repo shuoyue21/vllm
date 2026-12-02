@@ -1,0 +1,219 @@
+{
+  "model_key": "internvl3_5_30b_a3b",
+  "display_name": "InternVL3.5-30B-A3B-HF",
+  "model_path": "/tmp/vllm_issue69844_models/internvl3_5_30b_a3b",
+  "cudagraph_mm_encoder": false,
+  "env": {
+    "hostname": "1de63a580566",
+    "torch_version": "2.14.0+cu130",
+    "cuda_version": "13.0",
+    "vllm_version": "0.34.0",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_sm": "sm_120",
+    "gpu_vram_mib": 97250.1,
+    "gpu_free_mib_at_start": 96136.6,
+    "gpu_sm_count": 188,
+    "git_commit": "b59cfc7"
+  },
+  "modes": {
+    "isolated": {
+      "model_key": "internvl3_5_30b_a3b",
+      "display_name": "InternVL3.5-30B-A3B-HF",
+      "family": "internvl_hf",
+      "model_path": "/tmp/vllm_issue69844_models/internvl3_5_30b_a3b",
+      "cudagraph_mm_encoder": false,
+      "env": {
+        "hostname": "1de63a580566",
+        "torch_version": "2.14.0+cu130",
+        "cuda_version": "13.0",
+        "vllm_version": "0.34.0",
+        "cuda_visible_devices": "0",
+        "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+        "gpu_sm": "sm_120",
+        "gpu_vram_mib": 97250.1,
+        "gpu_free_mib_at_start": 5155.2,
+        "gpu_sm_count": 188,
+        "git_commit": "b59cfc7"
+      },
+      "isolated_cases": {
+        "img_1024x1024": {
+          "modality": "image",
+          "prompt_tokens_total": 2574,
+          "vit_p50_ms": 29.097,
+          "vit_p95_ms": 29.133,
+          "step_total_p50_ms": 158.601
+        },
+        "img_1920x1080": {
+          "modality": "image",
+          "prompt_tokens_total": 2318,
+          "vit_p50_ms": 27.331,
+          "vit_p95_ms": 27.388,
+          "step_total_p50_ms": 147.166
+        },
+        "img_2048x1400_2k": {
+          "modality": "image",
+          "prompt_tokens_total": 1806,
+          "vit_p50_ms": 21.61,
+          "vit_p95_ms": 21.615,
+          "step_total_p50_ms": 95.149
+        },
+        "img_3840x2160_4k": {
+          "modality": "image",
+          "prompt_tokens_total": 2318,
+          "vit_p50_ms": 27.299,
+          "vit_p95_ms": 27.385,
+          "step_total_p50_ms": 145.165
+        },
+        "vid_16f_560": {
+          "modality": "video",
+          "prompt_tokens_total": 4226,
+          "vit_p50_ms": 45.287,
+          "vit_p95_ms": 45.596,
+          "step_total_p50_ms": 248.745
+        },
+        "vid_32f_560": {
+          "modality": "video",
+          "prompt_tokens_total": 0,
+          "vit_p50_ms": 0.0,
+          "vit_p95_ms": 0.0,
+          "step_total_p50_ms": 0.0,
+          "error": "VLLMValidationError: The decoder prompt contains a(n) video item with 8192 embedding tokens, which exceeds the pre-allocated encoder cache size 6912. Please reduce the input size or increase the encoder cache size by setting --limit-mm-per-prompt at startup."
+        },
+        "vid_32f_784": {
+          "modality": "video",
+          "prompt_tokens_total": 0,
+          "vit_p50_ms": 0.0,
+          "vit_p95_ms": 0.0,
+          "step_total_p50_ms": 0.0,
+          "error": "VLLMValidationError: The decoder prompt contains a(n) video item with 8192 embedding tokens, which exceeds the pre-allocated encoder cache size 6912. Please reduce the input size or increase the encoder cache size by setting --limit-mm-per-prompt at startup."
+        }
+      },
+      "part_a_unit_chunking": {
+        "img_4k_tiles": {
+          "unit_label": "tiles(n=9,shape=[3, 448, 448])",
+          "num_units": 9,
+          "output_tokens": 2304,
+          "monolithic_p50_ms": 24.963,
+          "chunks": {
+            "c1": {
+              "chunk_size": 1,
+              "num_chunks": 9,
+              "chunk_p50_ms": 4.653,
+              "chunk_max_ms": 4.697,
+              "sum_chunks_ms": 41.987,
+              "peak_reduction_pct": 81.19,
+              "compute_overhead_pct": 68.19,
+              "max_abs_diff": 0.25,
+              "cosine_sim": 0.9999299
+            },
+            "c2": {
+              "chunk_size": 2,
+              "num_chunks": 5,
+              "chunk_p50_ms": 7.457,
+              "chunk_max_ms": 7.528,
+              "sum_chunks_ms": 34.788,
+              "peak_reduction_pct": 69.84,
+              "compute_overhead_pct": 39.36,
+              "max_abs_diff": 0.25,
+              "cosine_sim": 0.9999299
+            },
+            "c4": {
+              "chunk_size": 4,
+              "num_chunks": 3,
+              "chunk_p50_ms": 12.168,
+              "chunk_max_ms": 12.199,
+              "sum_chunks_ms": 29.024,
+              "peak_reduction_pct": 51.13,
+              "compute_overhead_pct": 16.27,
+              "max_abs_diff": 0.375,
+              "cosine_sim": 0.99992394
+            }
+          }
+        },
+        "vid_16f_560": {
+          "unit_label": "tiles(n=16,shape=[3, 448, 448])",
+          "num_units": 16,
+          "output_tokens": 4096,
+          "monolithic_p50_ms": 42.08,
+          "chunks": {
+            "c1": {
+              "chunk_size": 1,
+              "num_chunks": 16,
+              "chunk_p50_ms": 4.644,
+              "chunk_max_ms": 4.689,
+              "sum_chunks_ms": 74.427,
+              "peak_reduction_pct": 88.86,
+              "compute_overhead_pct": 76.87,
+              "max_abs_diff": 0.203125,
+              "cosine_sim": 0.99993604
+            },
+            "c2": {
+              "chunk_size": 2,
+              "num_chunks": 8,
+              "chunk_p50_ms": 7.062,
+              "chunk_max_ms": 7.103,
+              "sum_chunks_ms": 56.461,
+              "peak_reduction_pct": 83.12,
+              "compute_overhead_pct": 34.18,
+              "max_abs_diff": 0.203125,
+              "cosine_sim": 0.99993604
+            },
+            "c4": {
+              "chunk_size": 4,
+              "num_chunks": 4,
+              "chunk_p50_ms": 12.063,
+              "chunk_max_ms": 12.103,
+              "sum_chunks_ms": 48.301,
+              "peak_reduction_pct": 71.24,
+              "compute_overhead_pct": 14.78,
+              "max_abs_diff": 0.28125,
+              "cosine_sim": 0.99992526
+            }
+          }
+        },
+        "vid_32f_560": {
+          "error": "VLLMValidationError: The decoder prompt contains a(n) video item with 8192 embedding tokens, which exceeds the pre-allocated encoder cache size 6912. Please reduce the input size or increase the encoder cache size by setting --limit-mm-per-prompt at startup."
+        },
+        "vid_32f_784": {
+          "error": "VLLMValidationError: The decoder prompt contains a(n) video item with 8192 embedding tokens, which exceeds the pre-allocated encoder cache size 6912. Please reduce the input size or increase the encoder cache size by setting --limit-mm-per-prompt at startup."
+        }
+      },
+      "peak_reserved_mib": 59874.0
+    },
+    "decode_only": {
+      "model_key": "internvl3_5_30b_a3b",
+      "display_name": "InternVL3.5-30B-A3B-HF",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "none",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 15.128,
+      "decode_gpu_itl_p95_ms": 15.984,
+      "decode_gpu_itl_p99_ms": 16.293,
+      "decode_gpu_itl_max_ms": 16.332,
+      "vit_spike_p50_ms": 0.0,
+      "vit_share_of_spike_step_p50": 0.0,
+      "peak_reserved_mib": 59500.0
+    },
+    "coloc_256_4k_img": {
+      "model_key": "internvl3_5_30b_a3b",
+      "display_name": "InternVL3.5-30B-A3B-HF",
+      "max_num_batched_tokens": 256,
+      "heavy_spec": "img_4k",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 39.487,
+      "decode_gpu_itl_p95_ms": 72.289,
+      "decode_gpu_itl_p99_ms": 75.647,
+      "decode_gpu_itl_max_ms": 448.469,
+      "vit_spike_p50_ms": 27.214,
+      "vit_share_of_spike_step_p50": 0.3763,
+      "peak_reserved_mib": 59368.0
+    },
+    "coloc_256_vid32_784": {
+      "error": "subprocess exited with 1"
+    },
+    "coloc_2048_vid32_784": {
+      "error": "subprocess exited with 1"
+    }
+  }
+}

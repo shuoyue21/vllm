@@ -1,0 +1,13 @@
+{
+  "hostname": "eadb3dbc1079",
+  "torch_version": "2.14.0+cu130",
+  "cuda_version": "13.0",
+  "vllm_version": "0.34.0",
+  "cuda_visible_devices": "0",
+  "gpu_name": "NVIDIA A100-SXM4-80GB",
+  "gpu_sm": "sm_80",
+  "gpu_vram_mib": 81152.8,
+  "gpu_free_mib_at_start": 80724.8,
+  "gpu_sm_count": 108,
+  "git_commit": "db7b6cd"
+}

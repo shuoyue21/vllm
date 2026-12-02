@@ -1,0 +1,13 @@
+{
+  "hostname": "1de63a580566",
+  "torch_version": "2.14.0+cu130",
+  "cuda_version": "13.0",
+  "vllm_version": "0.34.0",
+  "cuda_visible_devices": "0",
+  "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+  "gpu_sm": "sm_120",
+  "gpu_vram_mib": 97250.1,
+  "gpu_free_mib_at_start": 96691.9,
+  "gpu_sm_count": 188,
+  "git_commit": "b59cfc7"
+}

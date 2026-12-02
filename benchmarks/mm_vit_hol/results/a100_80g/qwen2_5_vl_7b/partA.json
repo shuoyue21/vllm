@@ -1,0 +1,274 @@
+{
+  "model_key": "qwen2_5_vl_7b",
+  "display_name": "Qwen2.5-VL-7B",
+  "model_path": "/tmp/vllm_issue69844_models/qwen2_5_vl_7b",
+  "cudagraph_mm_encoder": false,
+  "env": {
+    "hostname": "eadb3dbc1079",
+    "torch_version": "2.14.0+cu130",
+    "cuda_version": "13.0",
+    "vllm_version": "0.34.0",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA A100-SXM4-80GB",
+    "gpu_sm": "sm_80",
+    "gpu_vram_mib": 81152.8,
+    "gpu_free_mib_at_start": 80302.0,
+    "gpu_sm_count": 108,
+    "git_commit": "5679b2b"
+  },
+  "modes": {
+    "isolated": {
+      "model_key": "qwen2_5_vl_7b",
+      "display_name": "Qwen2.5-VL-7B",
+      "family": "qwen2_5_vl",
+      "model_path": "/tmp/vllm_issue69844_models/qwen2_5_vl_7b",
+      "cudagraph_mm_encoder": false,
+      "env": {
+        "hostname": "eadb3dbc1079",
+        "torch_version": "2.14.0+cu130",
+        "cuda_version": "13.0",
+        "vllm_version": "0.34.0",
+        "cuda_visible_devices": "0",
+        "gpu_name": "NVIDIA A100-SXM4-80GB",
+        "gpu_sm": "sm_80",
+        "gpu_vram_mib": 81152.8,
+        "gpu_free_mib_at_start": 7075.2,
+        "gpu_sm_count": 108,
+        "git_commit": "db7b6cd"
+      },
+      "isolated_cases": {
+        "img_1024x1024": {
+          "modality": "image",
+          "prompt_tokens_total": 1382,
+          "vit_p50_ms": 69.563,
+          "vit_p95_ms": 70.644,
+          "step_total_p50_ms": 154.864
+        },
+        "img_1920x1080": {
+          "modality": "image",
+          "prompt_tokens_total": 2704,
+          "vit_p50_ms": 135.741,
+          "vit_p95_ms": 135.859,
+          "step_total_p50_ms": 311.336
+        },
+        "img_2048x1400_2k": {
+          "modality": "image",
+          "prompt_tokens_total": 3663,
+          "vit_p50_ms": 192.152,
+          "vit_p95_ms": 192.729,
+          "step_total_p50_ms": 425.818
+        },
+        "img_3840x2160_4k": {
+          "modality": "image",
+          "prompt_tokens_total": 4093,
+          "vit_p50_ms": 211.603,
+          "vit_p95_ms": 211.793,
+          "step_total_p50_ms": 469.241
+        },
+        "vid_16f_560": {
+          "modality": "video",
+          "prompt_tokens_total": 3213,
+          "vit_p50_ms": 146.383,
+          "vit_p95_ms": 146.533,
+          "step_total_p50_ms": 353.8
+        },
+        "vid_32f_560": {
+          "modality": "video",
+          "prompt_tokens_total": 6413,
+          "vit_p50_ms": 289.092,
+          "vit_p95_ms": 289.445,
+          "step_total_p50_ms": 725.101
+        },
+        "vid_32f_784": {
+          "modality": "video",
+          "prompt_tokens_total": 12557,
+          "vit_p50_ms": 576.641,
+          "vit_p95_ms": 577.432,
+          "step_total_p50_ms": 1509.553
+        }
+      },
+      "part_a_unit_chunking": {
+        "vid_16f_560": {
+          "unit_label": "temporal_slices(t=8,h=40,w=40)",
+          "num_units": 8,
+          "output_tokens": 3200,
+          "monolithic_p50_ms": 144.994,
+          "chunks": {
+            "c1": {
+              "chunk_size": 1,
+              "num_chunks": 8,
+              "chunk_p50_ms": 46.427,
+              "chunk_max_ms": 47.11,
+              "sum_chunks_ms": 372.541,
+              "peak_reduction_pct": 67.51,
+              "compute_overhead_pct": 156.94,
+              "max_abs_diff": 4.1875,
+              "cosine_sim": 0.99943519
+            },
+            "c2": {
+              "chunk_size": 2,
+              "num_chunks": 4,
+              "chunk_p50_ms": 46.238,
+              "chunk_max_ms": 46.691,
+              "sum_chunks_ms": 185.798,
+              "peak_reduction_pct": 67.8,
+              "compute_overhead_pct": 28.14,
+              "max_abs_diff": 4.1875,
+              "cosine_sim": 0.99943519
+            },
+            "c4": {
+              "chunk_size": 4,
+              "num_chunks": 2,
+              "chunk_p50_ms": 77.416,
+              "chunk_max_ms": 77.475,
+              "sum_chunks_ms": 154.891,
+              "peak_reduction_pct": 46.57,
+              "compute_overhead_pct": 6.83,
+              "max_abs_diff": 0.0,
+              "cosine_sim": 1.0
+            }
+          }
+        },
+        "vid_32f_560": {
+          "unit_label": "temporal_slices(t=16,h=40,w=40)",
+          "num_units": 16,
+          "output_tokens": 6400,
+          "monolithic_p50_ms": 284.116,
+          "chunks": {
+            "c1": {
+              "chunk_size": 1,
+              "num_chunks": 16,
+              "chunk_p50_ms": 46.372,
+              "chunk_max_ms": 46.84,
+              "sum_chunks_ms": 742.4,
+              "peak_reduction_pct": 83.51,
+              "compute_overhead_pct": 161.3,
+              "max_abs_diff": 7.21875,
+              "cosine_sim": 0.999318
+            },
+            "c2": {
+              "chunk_size": 2,
+              "num_chunks": 8,
+              "chunk_p50_ms": 47.52,
+              "chunk_max_ms": 47.907,
+              "sum_chunks_ms": 380.3,
+              "peak_reduction_pct": 83.14,
+              "compute_overhead_pct": 33.85,
+              "max_abs_diff": 7.21875,
+              "cosine_sim": 0.999318
+            },
+            "c4": {
+              "chunk_size": 4,
+              "num_chunks": 4,
+              "chunk_p50_ms": 77.431,
+              "chunk_max_ms": 77.48,
+              "sum_chunks_ms": 309.741,
+              "peak_reduction_pct": 72.73,
+              "compute_overhead_pct": 9.02,
+              "max_abs_diff": 0.0,
+              "cosine_sim": 1.00000012
+            }
+          }
+        },
+        "vid_32f_784": {
+          "unit_label": "temporal_slices(t=16,h=56,w=56)",
+          "num_units": 16,
+          "output_tokens": 12544,
+          "monolithic_p50_ms": 564.855,
+          "chunks": {
+            "c1": {
+              "chunk_size": 1,
+              "num_chunks": 16,
+              "chunk_p50_ms": 47.692,
+              "chunk_max_ms": 48.345,
+              "sum_chunks_ms": 760.815,
+              "peak_reduction_pct": 91.44,
+              "compute_overhead_pct": 34.69,
+              "max_abs_diff": 4.5,
+              "cosine_sim": 0.99943209
+            },
+            "c2": {
+              "chunk_size": 2,
+              "num_chunks": 8,
+              "chunk_p50_ms": 77.719,
+              "chunk_max_ms": 77.899,
+              "sum_chunks_ms": 621.865,
+              "peak_reduction_pct": 86.21,
+              "compute_overhead_pct": 10.09,
+              "max_abs_diff": 0.0,
+              "cosine_sim": 0.99999988
+            },
+            "c4": {
+              "chunk_size": 4,
+              "num_chunks": 4,
+              "chunk_p50_ms": 145.203,
+              "chunk_max_ms": 146.652,
+              "sum_chunks_ms": 582.455,
+              "peak_reduction_pct": 74.04,
+              "compute_overhead_pct": 3.12,
+              "max_abs_diff": 0.0,
+              "cosine_sim": 0.99999988
+            }
+          }
+        }
+      },
+      "peak_reserved_mib": 19674.0
+    },
+    "decode_only": {
+      "model_key": "qwen2_5_vl_7b",
+      "display_name": "Qwen2.5-VL-7B",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "none",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 12.216,
+      "decode_gpu_itl_p95_ms": 12.339,
+      "decode_gpu_itl_p99_ms": 12.551,
+      "decode_gpu_itl_max_ms": 16.326,
+      "vit_spike_p50_ms": 0.0,
+      "vit_share_of_spike_step_p50": 0.0,
+      "peak_reserved_mib": 16820.0
+    },
+    "coloc_256_4k_img": {
+      "model_key": "qwen2_5_vl_7b",
+      "display_name": "Qwen2.5-VL-7B",
+      "max_num_batched_tokens": 256,
+      "heavy_spec": "img_4k",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 23.269,
+      "decode_gpu_itl_p95_ms": 235.51,
+      "decode_gpu_itl_p99_ms": 237.159,
+      "decode_gpu_itl_max_ms": 256.748,
+      "vit_spike_p50_ms": 211.339,
+      "vit_share_of_spike_step_p50": 0.8955,
+      "peak_reserved_mib": 17040.0
+    },
+    "coloc_256_vid32_784": {
+      "model_key": "qwen2_5_vl_7b",
+      "display_name": "Qwen2.5-VL-7B",
+      "max_num_batched_tokens": 256,
+      "heavy_spec": "vid_32f_784",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 27.412,
+      "decode_gpu_itl_p95_ms": 33.763,
+      "decode_gpu_itl_p99_ms": 608.346,
+      "decode_gpu_itl_max_ms": 624.61,
+      "vit_spike_p50_ms": 574.245,
+      "vit_share_of_spike_step_p50": 0.9491,
+      "peak_reserved_mib": 18772.0
+    },
+    "coloc_2048_vid32_784": {
+      "model_key": "qwen2_5_vl_7b",
+      "display_name": "Qwen2.5-VL-7B",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "vid_32f_784",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 14.777,
+      "decode_gpu_itl_p95_ms": 700.272,
+      "decode_gpu_itl_p99_ms": 702.255,
+      "decode_gpu_itl_max_ms": 728.796,
+      "vit_spike_p50_ms": 573.56,
+      "vit_share_of_spike_step_p50": 0.8171,
+      "peak_reserved_mib": 18826.0
+    }
+  }
+}

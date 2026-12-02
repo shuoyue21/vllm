@@ -1,0 +1,101 @@
+{
+  "model_key": "kimi_vl_a3b",
+  "display_name": "Kimi-VL-A3B-Instruct",
+  "model_path": "/share/shared_weights/Kimi-VL-A3B-Instruct",
+  "cudagraph_mm_encoder": false,
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "1",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 48118.8,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "modes": {
+    "isolated": {
+      "model_key": "kimi_vl_a3b",
+      "display_name": "Kimi-VL-A3B-Instruct",
+      "family": "kimi_vl",
+      "model_path": "/share/shared_weights/Kimi-VL-A3B-Instruct",
+      "cudagraph_mm_encoder": false,
+      "env": {
+        "hostname": "test-ESC8000A-E11",
+        "torch_version": "2.14.0+cu126",
+        "cuda_version": "12.6",
+        "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+        "cuda_visible_devices": "1",
+        "gpu_name": "NVIDIA RTX A6000",
+        "gpu_sm": "sm_86",
+        "gpu_vram_mib": 48669.8,
+        "gpu_free_mib_at_start": 2257.8,
+        "gpu_sm_count": 84,
+        "git_commit": "645c182e8a"
+      },
+      "isolated_cases": {
+        "img_1024x1024": {
+          "modality": "image",
+          "prompt_tokens_total": 1103,
+          "vit_p50_ms": 83.932,
+          "vit_p95_ms": 84.01,
+          "step_total_p50_ms": 177.213
+        },
+        "img_1920x1080": {
+          "modality": "image",
+          "prompt_tokens_total": 1046,
+          "vit_p50_ms": 76.878,
+          "vit_p95_ms": 77.19,
+          "step_total_p50_ms": 167.792
+        },
+        "img_2048x1400_2k": {
+          "modality": "image",
+          "prompt_tokens_total": 1067,
+          "vit_p50_ms": 77.527,
+          "vit_p95_ms": 77.712,
+          "step_total_p50_ms": 169.789
+        },
+        "img_3840x2160_4k": {
+          "modality": "image",
+          "prompt_tokens_total": 1046,
+          "vit_p50_ms": 76.806,
+          "vit_p95_ms": 77.057,
+          "step_total_p50_ms": 167.822
+        }
+      },
+      "part_a_unit_chunking": {},
+      "peak_reserved_mib": 32700.0
+    },
+    "decode_only": {
+      "model_key": "kimi_vl_a3b",
+      "display_name": "Kimi-VL-A3B-Instruct",
+      "max_num_batched_tokens": 2048,
+      "heavy_spec": "none",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 17.064,
+      "decode_gpu_itl_p95_ms": 18.833,
+      "decode_gpu_itl_p99_ms": 19.551,
+      "decode_gpu_itl_max_ms": 21.747,
+      "vit_spike_p50_ms": 0.0,
+      "vit_share_of_spike_step_p50": 0.0,
+      "peak_reserved_mib": 32700.0
+    },
+    "coloc_256_4k_img": {
+      "model_key": "kimi_vl_a3b",
+      "display_name": "Kimi-VL-A3B-Instruct",
+      "max_num_batched_tokens": 256,
+      "heavy_spec": "img_4k",
+      "cudagraph_mm_encoder": false,
+      "decode_gpu_itl_p50_ms": 18.301,
+      "decode_gpu_itl_p95_ms": 135.594,
+      "decode_gpu_itl_p99_ms": 146.958,
+      "decode_gpu_itl_max_ms": 1216.07,
+      "vit_spike_p50_ms": 76.508,
+      "vit_share_of_spike_step_p50": 0.5608,
+      "peak_reserved_mib": 32590.0
+    }
+  }
+}

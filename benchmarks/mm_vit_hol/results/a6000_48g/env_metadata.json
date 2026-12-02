@@ -1,0 +1,13 @@
+{
+  "hostname": "test-ESC8000A-E11",
+  "torch_version": "2.14.0+cu126",
+  "cuda_version": "12.6",
+  "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+  "cuda_visible_devices": "1",
+  "gpu_name": "NVIDIA RTX A6000",
+  "gpu_sm": "sm_86",
+  "gpu_vram_mib": 48669.8,
+  "gpu_free_mib_at_start": 48381.7,
+  "gpu_sm_count": 84,
+  "git_commit": "645c182e8a"
+}

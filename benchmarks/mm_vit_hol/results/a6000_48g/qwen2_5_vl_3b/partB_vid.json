@@ -1,0 +1,228 @@
+{
+  "model_key": "qwen2_5_vl_3b",
+  "display_name": "Qwen2.5-VL-3B",
+  "family": "qwen2_5_vl",
+  "model_path": "/share/shared_weights/Qwen2.5-VL-3B",
+  "payload_modality": "video",
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "1",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 48118.8,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "modes": {
+    "decode_only": {
+      "model_key": "qwen2_5_vl_3b",
+      "display_name": "Qwen2.5-VL-3B",
+      "payload_modality": "video",
+      "mode": "decode_only",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 7642.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 11.766,
+        "p95": 11.846,
+        "p99": 11.942,
+        "max": 11.999,
+        "mean": 11.77
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_compute_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_wall_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "atomic_serial": {
+      "model_key": "qwen2_5_vl_3b",
+      "display_name": "Qwen2.5-VL-3B",
+      "payload_modality": "video",
+      "mode": "atomic_serial",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 10496.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 11.763,
+        "p95": 12.084,
+        "p99": 1066.199,
+        "max": 1067.917,
+        "mean": 35.47
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 48,
+        "p50": 1064.107,
+        "p95": 1067.917,
+        "p99": 1067.917,
+        "max": 1067.917,
+        "mean": 1064.979
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 1051.723,
+        "p95": 1054.646,
+        "p99": 1054.646,
+        "max": 1054.646,
+        "mean": 1052.338
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 1051.792,
+        "p95": 1054.753,
+        "p99": 1054.753,
+        "max": 1054.753,
+        "mean": 1052.418
+      }
+    },
+    "dual_stream_same_proc": {
+      "model_key": "qwen2_5_vl_3b",
+      "display_name": "Qwen2.5-VL-3B",
+      "payload_modality": "video",
+      "mode": "dual_stream_same_proc",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 12644.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 11.775,
+        "p95": 340.62,
+        "p99": 373.254,
+        "max": 380.199,
+        "mean": 35.179
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 184,
+        "p50": 348.82,
+        "p95": 377.725,
+        "p99": 380.199,
+        "max": 380.199,
+        "mean": 282.992
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 1074.814,
+        "p95": 1077.41,
+        "p99": 1077.41,
+        "max": 1077.41,
+        "mean": 1075.266
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 1074.921,
+        "p95": 1077.536,
+        "p99": 1077.536,
+        "max": 1077.536,
+        "mean": 1075.396
+      }
+    },
+    "unit_yield_c2": {
+      "model_key": "qwen2_5_vl_3b",
+      "display_name": "Qwen2.5-VL-3B",
+      "payload_modality": "video",
+      "mode": "unit_yield_c2",
+      "parity_max_diff": 20.625,
+      "peak_reserved_mib": 10168.0,
+      "stash_mib": 0.0,
+      "unit_label": "temporal_slices(t=16,h=56,w=56)",
+      "num_units": 16,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 11.783,
+        "p95": 146.927,
+        "p99": 148.55,
+        "max": 148.669,
+        "mean": 36.069
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 384,
+        "p50": 146.566,
+        "p95": 148.55,
+        "p99": 148.669,
+        "max": 148.669,
+        "mean": 146.726
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 1075.091,
+        "p95": 1076.985,
+        "p99": 1076.985,
+        "max": 1076.985,
+        "mean": 1075.413
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 1161.17,
+        "p95": 1163.438,
+        "p99": 1163.438,
+        "max": 1163.438,
+        "mean": 1161.569
+      }
+    },
+    "unit_yield_c1": {
+      "model_key": "qwen2_5_vl_3b",
+      "display_name": "Qwen2.5-VL-3B",
+      "payload_modality": "video",
+      "mode": "unit_yield_c1",
+      "parity_max_diff": 20.625,
+      "peak_reserved_mib": 10168.0,
+      "stash_mib": 0.0,
+      "unit_label": "temporal_slices(t=16,h=56,w=56)",
+      "num_units": 16,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 11.821,
+        "p95": 82.931,
+        "p99": 83.449,
+        "max": 88.515,
+        "mean": 37.315
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 768,
+        "p50": 82.608,
+        "p95": 83.362,
+        "p99": 88.515,
+        "max": 88.515,
+        "mean": 82.656
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 1126.082,
+        "p95": 1131.652,
+        "p99": 1131.652,
+        "max": 1131.652,
+        "mean": 1126.934
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 1309.144,
+        "p95": 1315.285,
+        "p99": 1315.285,
+        "max": 1315.285,
+        "mean": 1310.301
+      }
+    }
+  }
+}

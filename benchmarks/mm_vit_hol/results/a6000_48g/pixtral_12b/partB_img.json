@@ -1,0 +1,230 @@
+{
+  "model_key": "pixtral_12b",
+  "display_name": "Pixtral-12B-2409",
+  "family": "pixtral",
+  "model_path": "/share/shared_weights/Pixtral-12B-2409",
+  "payload_modality": "image",
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "6",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 48119.3,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "modes": {
+    "decode_only": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "payload_modality": "image",
+      "mode": "decode_only",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 24366.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 36.132,
+        "p95": 36.478,
+        "p99": 36.795,
+        "max": 36.899,
+        "mean": 36.138
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_compute_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_wall_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "atomic_serial": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "payload_modality": "image",
+      "mode": "atomic_serial",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 24554.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 36.115,
+        "p95": 36.409,
+        "p99": 73.667,
+        "max": 74.436,
+        "mean": 36.971
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 48,
+        "p50": 73.409,
+        "p95": 74.436,
+        "p99": 74.436,
+        "max": 74.436,
+        "mean": 73.612
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 36.977,
+        "p95": 37.976,
+        "p99": 37.976,
+        "max": 37.976,
+        "mean": 37.164
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 37.005,
+        "p95": 38.011,
+        "p99": 38.011,
+        "max": 38.011,
+        "mean": 37.194
+      }
+    },
+    "dual_stream_same_proc": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "payload_modality": "image",
+      "mode": "dual_stream_same_proc",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 24656.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 36.224,
+        "p95": 37.088,
+        "p99": 54.493,
+        "max": 55.342,
+        "mean": 36.887
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 96,
+        "p50": 51.751,
+        "p95": 55.342,
+        "p99": 55.342,
+        "max": 55.342,
+        "mean": 51.766
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 86.423,
+        "p95": 96.719,
+        "p99": 96.719,
+        "max": 96.719,
+        "mean": 89.269
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 86.541,
+        "p95": 96.894,
+        "p99": 96.894,
+        "max": 96.894,
+        "mean": 89.403
+      }
+    },
+    "layer_yield_k4": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "payload_modality": "image",
+      "mode": "layer_yield_k4",
+      "parity_max_diff": 0.0,
+      "peak_reserved_mib": 24578.0,
+      "stash_mib": 4.5,
+      "hidden_stash_mib": 4.5,
+      "extra_stash_mib": 0.0,
+      "num_blocks": 24,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 36.182,
+        "p95": 42.226,
+        "p99": 43.326,
+        "max": 43.5,
+        "mean": 36.962
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 288,
+        "p50": 42.073,
+        "p95": 43.431,
+        "p99": 43.5,
+        "max": 43.5,
+        "mean": 42.32
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 35.881,
+        "p95": 36.34,
+        "p99": 36.34,
+        "max": 36.34,
+        "mean": 35.943
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 217.41,
+        "p95": 218.517,
+        "p99": 218.517,
+        "max": 218.517,
+        "mean": 217.731
+      }
+    },
+    "layer_yield_k2": {
+      "model_key": "pixtral_12b",
+      "display_name": "Pixtral-12B-2409",
+      "payload_modality": "image",
+      "mode": "layer_yield_k2",
+      "parity_max_diff": 0.0,
+      "peak_reserved_mib": 24578.0,
+      "stash_mib": 4.5,
+      "hidden_stash_mib": 4.5,
+      "extra_stash_mib": 0.0,
+      "num_blocks": 24,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 36.264,
+        "p95": 39.829,
+        "p99": 41.065,
+        "max": 41.613,
+        "mean": 37.034
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 576,
+        "p50": 39.193,
+        "p95": 40.953,
+        "p99": 41.613,
+        "max": 41.613,
+        "mean": 39.435
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 36.836,
+        "p95": 37.996,
+        "p99": 37.996,
+        "max": 37.996,
+        "mean": 37.064
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 436.668,
+        "p95": 439.373,
+        "p99": 439.373,
+        "max": 439.373,
+        "mean": 436.954
+      }
+    }
+  }
+}

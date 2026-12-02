@@ -1,0 +1,74 @@
+{
+  "model_key": "internvl3_5_38b",
+  "display_name": "InternVL3.5-38B-HF",
+  "family": "internvl_hf",
+  "model_path": "/tmp/vllm_issue69844_models/internvl3_5_38b",
+  "payload_modality": "video",
+  "env": {
+    "hostname": "1de63a580566",
+    "torch_version": "2.14.0+cu130",
+    "cuda_version": "13.0",
+    "vllm_version": "0.34.0",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX PRO 6000 Blackwell Server Edition",
+    "gpu_sm": "sm_120",
+    "gpu_vram_mib": 97250.1,
+    "gpu_free_mib_at_start": 96136.6,
+    "gpu_sm_count": 188,
+    "git_commit": "87ac4b0"
+  },
+  "modes": {
+    "decode_only": {
+      "model_key": "internvl3_5_38b",
+      "display_name": "InternVL3.5-38B-HF",
+      "payload_modality": "video",
+      "mode": "decode_only",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 73698.0,
+      "decode_itl_all_ms": {
+        "count": 2134,
+        "p50": 47.369,
+        "p95": 47.452,
+        "p99": 47.49,
+        "max": 48.08,
+        "mean": 47.34
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_compute_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_wall_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "atomic_serial": {
+      "error": "subprocess exited with 1"
+    },
+    "dual_stream_same_proc": {
+      "error": "subprocess exited with 1"
+    },
+    "unit_yield_c2": {
+      "error": "subprocess exited with 1"
+    },
+    "unit_yield_c1": {
+      "error": "subprocess exited with 1"
+    }
+  }
+}

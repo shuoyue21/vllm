@@ -1,0 +1,97 @@
+{
+  "model_key": "qwen2_5_vl_7b",
+  "display_name": "Qwen2.5-VL-7B",
+  "family": "qwen2_5_vl",
+  "model_path": "/share/shared_weights/Qwen2.5-VL-7B",
+  "cudagraph_mm_encoder": true,
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 4542.8,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "isolated_cases": {
+    "img_1024x1024": {
+      "modality": "image",
+      "prompt_tokens_total": 1382,
+      "vit_p50_ms": 135.585,
+      "vit_p95_ms": 135.662,
+      "step_total_p50_ms": 306.013,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "img_1920x1080": {
+      "modality": "image",
+      "prompt_tokens_total": 2704,
+      "vit_p50_ms": 252.465,
+      "vit_p95_ms": 253.095,
+      "step_total_p50_ms": 600.091,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "img_2048x1400_2k": {
+      "modality": "image",
+      "prompt_tokens_total": 3663,
+      "vit_p50_ms": 347.057,
+      "vit_p95_ms": 347.397,
+      "step_total_p50_ms": 816.398,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "img_3840x2160_4k": {
+      "modality": "image",
+      "prompt_tokens_total": 4093,
+      "vit_p50_ms": 395.641,
+      "vit_p95_ms": 397.428,
+      "step_total_p50_ms": 921.23,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "vid_16f_560": {
+      "modality": "video",
+      "prompt_tokens_total": 3213,
+      "vit_p50_ms": 271.8,
+      "vit_p95_ms": 363.81,
+      "step_total_p50_ms": 697.424,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "vid_32f_560": {
+      "modality": "video",
+      "prompt_tokens_total": 6413,
+      "vit_p50_ms": 540.497,
+      "vit_p95_ms": 540.932,
+      "step_total_p50_ms": 1421.839,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "vid_32f_784": {
+      "modality": "video",
+      "prompt_tokens_total": 12557,
+      "vit_p50_ms": 1081.091,
+      "vit_p95_ms": 1083.018,
+      "step_total_p50_ms": 2972.861,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    }
+  },
+  "part_a_unit_chunking": {
+    "vid_16f_560": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for qwen2_5_vl_7b (video)"
+    },
+    "vid_32f_560": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for qwen2_5_vl_7b (video)"
+    },
+    "vid_32f_784": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for qwen2_5_vl_7b (video)"
+    }
+  },
+  "peak_reserved_mib": 19514.0
+}

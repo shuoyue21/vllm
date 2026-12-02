@@ -1,0 +1,60 @@
+{
+  "model_key": "pixtral_12b",
+  "display_name": "Pixtral-12B-2409",
+  "family": "pixtral",
+  "model_path": "/share/shared_weights/Pixtral-12B-2409",
+  "cudagraph_mm_encoder": true,
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "6",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 3501.3,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "isolated_cases": {
+    "img_1024x1024": {
+      "modality": "image",
+      "prompt_tokens_total": 4167,
+      "vit_p50_ms": 74.852,
+      "vit_p95_ms": 75.322,
+      "step_total_p50_ms": 958.924,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "img_1920x1080": {
+      "modality": "image",
+      "prompt_tokens_total": 2347,
+      "vit_p50_ms": 38.019,
+      "vit_p95_ms": 38.517,
+      "step_total_p50_ms": 530.596,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "img_2048x1400_2k": {
+      "modality": "image",
+      "prompt_tokens_total": 2867,
+      "vit_p50_ms": 50.766,
+      "vit_p95_ms": 51.088,
+      "step_total_p50_ms": 649.479,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    },
+    "img_3840x2160_4k": {
+      "modality": "image",
+      "prompt_tokens_total": 2347,
+      "vit_p50_ms": 38.469,
+      "vit_p95_ms": 40.127,
+      "step_total_p50_ms": 532.207,
+      "encoder_cg_hits": 0,
+      "encoder_cg_misses": 6
+    }
+  },
+  "part_a_unit_chunking": {},
+  "peak_reserved_mib": 24892.0
+}

@@ -1,0 +1,228 @@
+{
+  "model_key": "gemma3_12b",
+  "display_name": "Gemma-3-12B-IT",
+  "family": "gemma3",
+  "model_path": "/share/shared_weights/gemma-3-12b-it",
+  "payload_modality": "image",
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 48118.8,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "modes": {
+    "decode_only": {
+      "model_key": "gemma3_12b",
+      "display_name": "Gemma-3-12B-IT",
+      "payload_modality": "image",
+      "mode": "decode_only",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 25560.0,
+      "decode_itl_all_ms": {
+        "count": 2128,
+        "p50": 41.355,
+        "p95": 41.925,
+        "p99": 42.128,
+        "max": 48.315,
+        "mean": 41.171
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_compute_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      },
+      "vit_wall_ms": {
+        "count": 0,
+        "p50": 0.0,
+        "p95": 0.0,
+        "p99": 0.0,
+        "max": 0.0,
+        "mean": 0.0
+      }
+    },
+    "atomic_serial": {
+      "model_key": "gemma3_12b",
+      "display_name": "Gemma-3-12B-IT",
+      "payload_modality": "image",
+      "mode": "atomic_serial",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 25560.0,
+      "decode_itl_all_ms": {
+        "count": 2128,
+        "p50": 41.375,
+        "p95": 41.964,
+        "p99": 228.23,
+        "max": 230.564,
+        "mean": 45.363
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 48,
+        "p50": 226.911,
+        "p95": 230.564,
+        "p99": 230.564,
+        "max": 230.564,
+        "mean": 227.838
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 185.231,
+        "p95": 188.336,
+        "p99": 188.336,
+        "max": 188.336,
+        "mean": 186.08
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 185.263,
+        "p95": 188.369,
+        "p99": 188.369,
+        "max": 188.369,
+        "mean": 186.115
+      }
+    },
+    "dual_stream_same_proc": {
+      "model_key": "gemma3_12b",
+      "display_name": "Gemma-3-12B-IT",
+      "payload_modality": "image",
+      "mode": "dual_stream_same_proc",
+      "parity_max_diff": null,
+      "peak_reserved_mib": 26068.0,
+      "decode_itl_all_ms": {
+        "count": 2128,
+        "p50": 41.36,
+        "p95": 41.941,
+        "p99": 204.877,
+        "max": 206.177,
+        "mean": 45.024
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 96,
+        "p50": 56.46,
+        "p95": 206.177,
+        "p99": 206.177,
+        "max": 206.177,
+        "mean": 127.642
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 217.31,
+        "p95": 219.765,
+        "p99": 219.765,
+        "max": 219.765,
+        "mean": 217.156
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 217.381,
+        "p95": 219.86,
+        "p99": 219.86,
+        "max": 219.86,
+        "mean": 217.258
+      }
+    },
+    "unit_yield_c2": {
+      "model_key": "gemma3_12b",
+      "display_name": "Gemma-3-12B-IT",
+      "payload_modality": "image",
+      "mode": "unit_yield_c2",
+      "parity_max_diff": 1.125,
+      "peak_reserved_mib": 25560.0,
+      "stash_mib": 0.0,
+      "unit_label": "pan_scan_crops(n=3,shape=[3, 896, 896])",
+      "num_units": 3,
+      "decode_itl_all_ms": {
+        "count": 2128,
+        "p50": 41.332,
+        "p95": 42.026,
+        "p99": 165.752,
+        "max": 168.676,
+        "mean": 45.441
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 96,
+        "p50": 108.56,
+        "p95": 168.676,
+        "p99": 168.676,
+        "max": 168.676,
+        "mean": 136.761
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 189.614,
+        "p95": 192.895,
+        "p99": 192.895,
+        "max": 192.895,
+        "mean": 190.024
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 231.447,
+        "p95": 235.169,
+        "p99": 235.169,
+        "max": 235.169,
+        "mean": 231.807
+      }
+    },
+    "unit_yield_c1": {
+      "model_key": "gemma3_12b",
+      "display_name": "Gemma-3-12B-IT",
+      "payload_modality": "image",
+      "mode": "unit_yield_c1",
+      "parity_max_diff": 1.25,
+      "peak_reserved_mib": 25560.0,
+      "stash_mib": 0.0,
+      "unit_label": "pan_scan_crops(n=3,shape=[3, 896, 896])",
+      "num_units": 3,
+      "decode_itl_all_ms": {
+        "count": 2128,
+        "p50": 41.425,
+        "p95": 106.947,
+        "p99": 108.131,
+        "max": 108.841,
+        "mean": 45.653
+      },
+      "decode_itl_during_vit_ms": {
+        "count": 144,
+        "p50": 107.509,
+        "p95": 108.841,
+        "p99": 108.841,
+        "max": 108.841,
+        "mean": 107.494
+      },
+      "vit_compute_ms": {
+        "count": 6,
+        "p50": 196.685,
+        "p95": 198.872,
+        "p99": 198.872,
+        "max": 198.872,
+        "mean": 197.112
+      },
+      "vit_wall_ms": {
+        "count": 6,
+        "p50": 280.443,
+        "p95": 283.557,
+        "p99": 283.557,
+        "max": 283.557,
+        "mean": 280.755
+      }
+    }
+  }
+}

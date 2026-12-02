@@ -1,0 +1,64 @@
+{
+  "model_key": "gemma3_12b",
+  "display_name": "Gemma-3-12B-IT",
+  "family": "gemma3",
+  "model_path": "/share/shared_weights/gemma-3-12b-it",
+  "cudagraph_mm_encoder": true,
+  "env": {
+    "hostname": "test-ESC8000A-E11",
+    "torch_version": "2.14.0+cu126",
+    "cuda_version": "12.6",
+    "vllm_version": "0.1.dev26393+gb9fc915ee.cu126",
+    "cuda_visible_devices": "0",
+    "gpu_name": "NVIDIA RTX A6000",
+    "gpu_sm": "sm_86",
+    "gpu_vram_mib": 48669.8,
+    "gpu_free_mib_at_start": 3896.8,
+    "gpu_sm_count": 84,
+    "git_commit": "645c182e8a"
+  },
+  "isolated_cases": {
+    "img_1024x1024": {
+      "modality": "image",
+      "prompt_tokens_total": 272,
+      "vit_p50_ms": 65.191,
+      "vit_p95_ms": 65.419,
+      "step_total_p50_ms": 157.527,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "img_1920x1080": {
+      "modality": "image",
+      "prompt_tokens_total": 811,
+      "vit_p50_ms": 185.238,
+      "vit_p95_ms": 185.924,
+      "step_total_p50_ms": 378.146,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "img_2048x1400_2k": {
+      "modality": "image",
+      "prompt_tokens_total": 811,
+      "vit_p50_ms": 186.043,
+      "vit_p95_ms": 186.594,
+      "step_total_p50_ms": 378.949,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    },
+    "img_3840x2160_4k": {
+      "modality": "image",
+      "prompt_tokens_total": 811,
+      "vit_p50_ms": 186.032,
+      "vit_p95_ms": 186.503,
+      "step_total_p50_ms": 379.618,
+      "encoder_cg_hits": 6,
+      "encoder_cg_misses": 0
+    }
+  },
+  "part_a_unit_chunking": {
+    "img_4k_tiles": {
+      "error": "RuntimeError: Failed to capture mm_kwargs_batch for gemma3_12b (image)"
+    }
+  },
+  "peak_reserved_mib": 27432.0
+}
