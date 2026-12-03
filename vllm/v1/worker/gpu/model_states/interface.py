@@ -10,13 +10,18 @@ from vllm.config import VllmConfig
 from vllm.config.compilation import CUDAGraphMode
 from vllm.model_executor.models.interfaces import (
     SupportsEncoderCudaGraph,
+    SupportsMultiTowerEncoderCudaGraph,
     supports_encoder_cudagraph,
+    supports_multi_tower_encoder_cudagraph,
 )
 from vllm.tasks import GenerationTask
 from vllm.v1.attention.backend import AttentionCGSupport
 from vllm.v1.core.sched.output import NewRequestData
 from vllm.v1.kv_cache_interface import KVCacheConfig
-from vllm.v1.worker.encoder_cudagraph import EncoderCudaGraphManager
+from vllm.v1.worker.encoder_cudagraph import (
+    EncoderCudaGraphManager,
+    MultiTowerEncoderCudaGraphManager,
+)
 from vllm.v1.worker.gpu.block_table import BlockTables
 from vllm.v1.worker.gpu.input_batch import InputBatch, InputBuffers
 from vllm.v1.worker.gpu.mm.encoder_cache import EncoderCache
@@ -68,21 +73,29 @@ class ModelState(ABC):
 
         self.supports_mm_inputs = encoder_cache is not None
         if encoder_cache is not None:
-            enable_encoder_cuda_graph = (
+            cudagraph_manager: (
+                EncoderCudaGraphManager | MultiTowerEncoderCudaGraphManager | None
+            ) = None
+            if (
                 not self.model_config.enforce_eager
                 and vllm_config.compilation_config.cudagraph_mm_encoder
-                and supports_encoder_cudagraph(model)
-            )
-            cudagraph_manager = (
-                EncoderCudaGraphManager(
-                    vllm_config=vllm_config,
-                    device=device,
-                    dtype=self.dtype,
-                    model=cast(SupportsEncoderCudaGraph, model),
-                )
-                if enable_encoder_cuda_graph
-                else None
-            )
+            ):
+                if supports_multi_tower_encoder_cudagraph(model):
+                    cudagraph_manager = MultiTowerEncoderCudaGraphManager(
+                        vllm_config=vllm_config,
+                        device=device,
+                        dtype=self.dtype,
+                        towers=cast(
+                            SupportsMultiTowerEncoderCudaGraph, model
+                        ).get_encoder_cudagraph_towers(),
+                    )
+                elif supports_encoder_cudagraph(model):
+                    cudagraph_manager = EncoderCudaGraphManager(
+                        vllm_config=vllm_config,
+                        device=device,
+                        dtype=self.dtype,
+                        model=cast(SupportsEncoderCudaGraph, model),
+                    )
 
             self.encoder_cache = encoder_cache
             observability_config = vllm_config.observability_config

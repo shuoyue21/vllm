@@ -633,3 +633,423 @@ def test_gather_attaches_batch_placement():
         mm_embeds, (masks["image"], masks["video"], masks["audio"])
     ):
         assert embeds.shape[0] == int(mask.sum())
+
+
+class _CPUMockGraph:
+    """CPU stand-in for `torch.cuda.CUDAGraph` that replays the tower forward."""
+
+    def __init__(self, tower, values, output_buffer):
+        self._tower = tower
+        self._values = values
+        self._output_buffer = output_buffer
+
+    def replay(self) -> None:
+        out = self._tower.encoder_cudagraph_forward({**self._values})
+        self._output_buffer.copy_(out)
+
+
+class _SimpleCPUTower(SupportsEncoderCudaGraph):
+    """Minimal CPU tower implementing `SupportsEncoderCudaGraph`."""
+
+    def __init__(
+        self,
+        modalities: list[str],
+        scale: float,
+        min_budget: int = 4,
+        max_budget: int = 16,
+    ):
+        self._modalities = modalities
+        self._scale = scale
+        self._min_budget = min_budget
+        self._max_budget = max_budget
+
+    @staticmethod
+    def _values_key(mm_kwargs: dict) -> str:
+        for key in ("audio_values", "pixel_values", "pixel_values_videos"):
+            if key in mm_kwargs:
+                return key
+        raise KeyError(f"Unexpected mm_kwargs keys: {list(mm_kwargs)}")
+
+    def get_encoder_cudagraph_config(self):
+        from vllm.v1.worker.encoder_cudagraph_defs import EncoderCudaGraphConfig
+
+        return EncoderCudaGraphConfig(
+            modalities=list(self._modalities),
+            buffer_keys=["inputs"],
+            out_hidden_size=HIDDEN,
+        )
+
+    def get_max_frames_per_video(self) -> int:
+        return 1
+
+    def get_encoder_cudagraph_budget_range(self, vllm_config):
+        return (self._min_budget, self._max_budget)
+
+    def get_encoder_cudagraph_item_specs(self, mm_kwargs):
+        from vllm.v1.worker.encoder_cudagraph_defs import EncoderItemSpec
+
+        lengths = mm_kwargs["lengths"].tolist()
+        return [EncoderItemSpec(input_size=n, output_tokens=n) for n in lengths]
+
+    def select_encoder_cudagraph_items(self, mm_kwargs, indices):
+        key = self._values_key(mm_kwargs)
+        values = mm_kwargs[key]
+        lengths = mm_kwargs["lengths"]
+        offsets = [0]
+        for n in lengths.tolist():
+            offsets.append(offsets[-1] + n)
+        if not indices:
+            return {key: values[:0], "lengths": lengths[:0]}
+        selected = torch.cat([values[offsets[i] : offsets[i + 1]] for i in indices])
+        return {key: selected, "lengths": lengths[indices]}
+
+    def prepare_encoder_cudagraph_capture_inputs(
+        self,
+        token_budget,
+        max_batch_size,
+        max_frames_per_batch,
+        device,
+        dtype,
+        path="default",
+        axis_keys=None,
+    ):
+        from vllm.v1.worker.encoder_cudagraph_defs import EncoderCudaGraphCaptureInputs
+
+        return EncoderCudaGraphCaptureInputs(
+            values={"inputs": torch.zeros(token_budget, HIDDEN, dtype=dtype)}
+        )
+
+    def prepare_encoder_cudagraph_replay_buffers(
+        self,
+        mm_kwargs,
+        max_batch_size,
+        max_frames_per_batch,
+        path="default",
+    ):
+        from vllm.v1.worker.encoder_cudagraph_defs import EncoderCudaGraphReplayBuffers
+
+        key = self._values_key(mm_kwargs)
+        return EncoderCudaGraphReplayBuffers(values={"inputs": mm_kwargs[key]})
+
+    def encoder_cudagraph_forward(self, values, path="default"):
+        return values["inputs"] * self._scale
+
+    def encoder_eager_forward(self, mm_kwargs, path="default"):
+        key = self._values_key(mm_kwargs)
+        return mm_kwargs[key] * self._scale
+
+
+class _FakeMultiTowerModel(torch.nn.Module):
+    """Multi-tower host model implementing `SupportsMultiTowerEncoderCudaGraph`."""
+
+    supports_multi_tower_encoder_cudagraph = True
+
+    def __init__(self, towers: list[_SimpleCPUTower]):
+        super().__init__()
+        self._towers = towers
+        self.eager_calls: list[list[str]] = []
+
+    def get_encoder_cudagraph_towers(self):
+        return tuple(self._towers)
+
+    def embed_multimodal(self, **mm_kwargs):
+        self.eager_calls.append(sorted(mm_kwargs.keys()))
+        for key in ("image_embeds", "video_embeds", "audio_embeds"):
+            if key in mm_kwargs:
+                tensor = mm_kwargs[key]
+                return [tensor[i] for i in range(tensor.shape[0])]
+        key = _SimpleCPUTower._values_key(mm_kwargs)
+        scale = 10.0 if key == "audio_values" else 20.0
+        lengths = mm_kwargs["lengths"].tolist()
+        return list((mm_kwargs[key] * scale).split(lengths))
+
+
+def _cpu_vllm_config(
+    *,
+    enabled: bool = True,
+    enforce_eager: bool = False,
+    token_budgets: list[int] | None = None,
+):
+    mm_cfg = SimpleNamespace(
+        mm_encoder_tp_mode="replicate",
+        get_limit_per_prompt=lambda modality: 0 if modality == "video" else 16,
+    )
+    return SimpleNamespace(
+        model_config=SimpleNamespace(
+            enforce_eager=enforce_eager,
+            dtype=torch.float32,
+            multimodal_config=mm_cfg,
+            get_inputs_embeds_size=lambda: HIDDEN,
+        ),
+        scheduler_config=SimpleNamespace(max_num_seqs=8, max_num_batched_tokens=64),
+        compilation_config=SimpleNamespace(
+            cudagraph_mode=CUDAGraphMode.NONE,
+            cudagraph_mm_encoder=enabled,
+            encoder_cudagraph_token_budgets=token_budgets or [4, 8],
+            encoder_cudagraph_max_vision_items_per_batch=4,
+            encoder_cudagraph_max_frames_per_batch=None,
+            encoder_cudagraph_max_token_budget=8,
+        ),
+        parallel_config=SimpleNamespace(tensor_parallel_size=1),
+        observability_config=None,
+    )
+
+
+def _capture_multi_tower_on_cpu(multi_mgr) -> None:
+    """Populate real `BudgetGraphMetadata` entries on CPU for unit tests."""
+    from vllm.v1.worker.encoder_cudagraph import BudgetGraphMetadata
+
+    pool = object()
+    multi_mgr.graph_pool = pool
+    for mgr in multi_mgr.managers:
+        mgr.graph_pool = pool
+        graph_set = mgr._get_graph_set("default")
+        for budget in sorted(mgr.token_budgets, reverse=True):
+            inputs = mgr.model.prepare_encoder_cudagraph_capture_inputs(
+                budget, mgr.max_batch_size, 0, torch.device("cpu"), torch.float32
+            )
+            values = inputs.values
+            out_buf = torch.empty(budget, HIDDEN, dtype=torch.float32)
+            graph_set[budget] = BudgetGraphMetadata(
+                token_budget=budget,
+                max_batch_size=mgr.max_batch_size,
+                max_frames_per_batch=0,
+                graph=_CPUMockGraph(mgr.model, values, out_buf),
+                input_buffers=values,
+                output_buffer=out_buf,
+            )
+
+
+def _mm_item(key: str, tensor: torch.Tensor) -> MultiModalKwargsItem:
+    from vllm.multimodal.inputs import MultiModalBatchedField, MultiModalFlatField
+
+    return MultiModalKwargsItem(
+        {
+            key: MultiModalFieldElem(
+                data=tensor, field=MultiModalFlatField(slices=[slice(0, len(tensor))])
+            ),
+            "lengths": MultiModalFieldElem(
+                data=torch.tensor(len(tensor), dtype=torch.long),
+                field=MultiModalBatchedField(),
+            ),
+        }
+    )
+
+
+@pytest.mark.parametrize(
+    "enabled,enforce_eager,expected",
+    [
+        (True, False, True),
+        (False, False, False),
+        (True, True, False),
+    ],
+)
+def test_multi_tower_model_state_configuration(enabled, enforce_eager, expected):
+    """ModelState wires `MultiTowerEncoderCudaGraphManager` for multi-tower models."""
+    from vllm.v1.worker.encoder_cudagraph import MultiTowerEncoderCudaGraphManager
+
+    audio_tower = _SimpleCPUTower(["audio"], scale=2.0)
+    vision_tower = _SimpleCPUTower(["image", "video"], scale=3.0)
+    model = _FakeMultiTowerModel([audio_tower, vision_tower, vision_tower])
+    config = _cpu_vllm_config(enabled=enabled, enforce_eager=enforce_eager)
+    state = _model_state(EncoderCache())
+
+    ModelState.__init__(state, config, model, state.encoder_cache, state.device)
+
+    assert state.encoder_runner.has_cudagraph() is expected
+    if expected:
+        mgr = state.encoder_runner.cudagraph_manager
+        assert isinstance(mgr, MultiTowerEncoderCudaGraphManager)
+        assert len(mgr.managers) == 2
+        assert mgr.get_tower_manager("image") is mgr.get_tower_manager("video")
+        assert mgr.get_tower_manager("audio") is not mgr.get_tower_manager("image")
+
+
+def test_multi_tower_execute_mixed_modalities_preserves_order():
+    """Mixed audio/image/video batches route per tower and preserve input order."""
+    from vllm.v1.worker.encoder_cudagraph import MultiTowerEncoderCudaGraphManager
+
+    audio_tower = _SimpleCPUTower(["audio"], scale=2.0)
+    vision_tower = _SimpleCPUTower(["image", "video"], scale=3.0)
+    model = _FakeMultiTowerModel([audio_tower, vision_tower])
+    multi_mgr = MultiTowerEncoderCudaGraphManager(
+        vllm_config=_cpu_vllm_config(),
+        device=torch.device("cpu"),
+        dtype=torch.float32,
+        towers=model.get_encoder_cudagraph_towers(),
+    )
+    _capture_multi_tower_on_cpu(multi_mgr)
+
+    runner = EncoderRunner(
+        model=model,
+        max_num_tokens=64,
+        hidden_size=HIDDEN,
+        encoder_cache=EncoderCache(),
+        dtype=torch.float32,
+        device=torch.device("cpu"),
+        cudagraph_manager=multi_mgr,
+    )
+
+    v0 = torch.full((3, HIDDEN), 1.0)
+    a0 = torch.full((2, HIDDEN), 2.0)
+    i0 = torch.full((2, HIDDEN), 3.0)
+    a1 = torch.full((4, HIDDEN), 4.0)
+    mm_kwargs = [
+        ("video", _mm_item("pixel_values_videos", v0)),
+        ("audio", _mm_item("audio_values", a0)),
+        ("image", _mm_item("pixel_values", i0)),
+        ("audio", _mm_item("audio_values", a1)),
+    ]
+
+    outputs = runner.execute_mm_encoder(mm_kwargs)
+
+    assert model.eager_calls == []
+    assert [o.shape[0] for o in outputs] == [3, 2, 2, 4]
+    torch.testing.assert_close(outputs[0], v0 * 3.0)
+    torch.testing.assert_close(outputs[1], a0 * 2.0)
+    torch.testing.assert_close(outputs[2], i0 * 3.0)
+    torch.testing.assert_close(outputs[3], a1 * 2.0)
+
+    audio_mgr = multi_mgr.get_tower_manager("audio")
+    vision_mgr = multi_mgr.get_tower_manager("image")
+    assert audio_mgr is not None and vision_mgr is not None
+    assert audio_mgr.graph_hits == 2
+    assert vision_mgr.graph_hits == 2
+    assert multi_mgr.graph_hits == 4
+    assert multi_mgr.graph_misses == 0
+
+
+def test_multi_tower_partial_fallback_for_inactive_and_uncaptured_towers():
+    """An inactive or uncaptured tower falls back to eager while the other hits."""
+    from vllm.v1.worker.encoder_cudagraph import MultiTowerEncoderCudaGraphManager
+
+    inactive_audio = _SimpleCPUTower([], scale=2.0)
+    vision_tower = _SimpleCPUTower(["image", "video"], scale=3.0)
+    model = _FakeMultiTowerModel([inactive_audio, vision_tower])
+    multi_mgr = MultiTowerEncoderCudaGraphManager(
+        vllm_config=_cpu_vllm_config(),
+        device=torch.device("cpu"),
+        dtype=torch.float32,
+        towers=model.get_encoder_cudagraph_towers(),
+    )
+    _capture_multi_tower_on_cpu(multi_mgr)
+
+    runner = EncoderRunner(
+        model=model,
+        max_num_tokens=64,
+        hidden_size=HIDDEN,
+        encoder_cache=EncoderCache(),
+        dtype=torch.float32,
+        device=torch.device("cpu"),
+        cudagraph_manager=multi_mgr,
+    )
+
+    a0 = torch.full((2, HIDDEN), 5.0)
+    i0 = torch.full((3, HIDDEN), 6.0)
+    outputs = runner.execute_mm_encoder(
+        [
+            ("audio", _mm_item("audio_values", a0)),
+            ("image", _mm_item("pixel_values", i0)),
+        ]
+    )
+
+    assert len(model.eager_calls) == 1
+    torch.testing.assert_close(outputs[0], a0 * 10.0)
+    torch.testing.assert_close(outputs[1], i0 * 3.0)
+    assert multi_mgr.graph_hits == 1
+
+    # Also verify uncaptured audio alongside captured vision.
+    active_audio = _SimpleCPUTower(["audio"], scale=2.0)
+    model2 = _FakeMultiTowerModel([active_audio, vision_tower])
+    multi_mgr2 = MultiTowerEncoderCudaGraphManager(
+        vllm_config=_cpu_vllm_config(),
+        device=torch.device("cpu"),
+        dtype=torch.float32,
+        towers=model2.get_encoder_cudagraph_towers(),
+    )
+    _capture_multi_tower_on_cpu(multi_mgr2)
+    audio_mgr = multi_mgr2.get_tower_manager("audio")
+    assert audio_mgr is not None
+    audio_mgr.clear()
+
+    runner2 = EncoderRunner(
+        model=model2,
+        max_num_tokens=64,
+        hidden_size=HIDDEN,
+        encoder_cache=EncoderCache(),
+        dtype=torch.float32,
+        device=torch.device("cpu"),
+        cudagraph_manager=multi_mgr2,
+    )
+    outputs2 = runner2.execute_mm_encoder(
+        [
+            ("image", _mm_item("pixel_values", i0)),
+            ("audio", _mm_item("audio_values", a0)),
+        ]
+    )
+    assert len(model2.eager_calls) == 1
+    torch.testing.assert_close(outputs2[0], i0 * 3.0)
+    torch.testing.assert_close(outputs2[1], a0 * 10.0)
+    assert multi_mgr2.graph_hits == 1
+
+
+def test_multi_tower_partial_fallback_over_budget_and_precomputed_embeds():
+    """Over-budget batches and `*_embeds` fall back per batch without blocking peers."""
+    from vllm.multimodal.inputs import MultiModalBatchedField
+    from vllm.v1.worker.encoder_cudagraph import MultiTowerEncoderCudaGraphManager
+
+    audio_tower = _SimpleCPUTower(["audio"], scale=2.0)
+    vision_tower = _SimpleCPUTower(["image", "video"], scale=3.0)
+    model = _FakeMultiTowerModel([audio_tower, vision_tower])
+    multi_mgr = MultiTowerEncoderCudaGraphManager(
+        vllm_config=_cpu_vllm_config(token_budgets=[4, 8]),
+        device=torch.device("cpu"),
+        dtype=torch.float32,
+        towers=model.get_encoder_cudagraph_towers(),
+    )
+    _capture_multi_tower_on_cpu(multi_mgr)
+
+    runner = EncoderRunner(
+        model=model,
+        max_num_tokens=64,
+        hidden_size=HIDDEN,
+        encoder_cache=EncoderCache(),
+        dtype=torch.float32,
+        device=torch.device("cpu"),
+        cudagraph_manager=multi_mgr,
+    )
+
+    # Video has 12 tokens (> max budget 8) -> eager fallback inside vision tower.
+    # Audio has 4 tokens (<= 8) -> hits audio graph.
+    v_big = torch.full((12, HIDDEN), 1.5)
+    a_ok = torch.full((4, HIDDEN), 2.5)
+    img_embed = torch.full((2, HIDDEN), 7.0)
+    embed_item = MultiModalKwargsItem(
+        {
+            "image_embeds": MultiModalFieldElem(
+                data=img_embed, field=MultiModalBatchedField()
+            )
+        }
+    )
+
+    outputs = runner.execute_mm_encoder(
+        [
+            ("video", _mm_item("pixel_values_videos", v_big)),
+            ("image", embed_item),
+            ("audio", _mm_item("audio_values", a_ok)),
+        ]
+    )
+
+    assert len(outputs) == 3
+    torch.testing.assert_close(outputs[0], v_big * 3.0)
+    torch.testing.assert_close(outputs[1], img_embed)
+    torch.testing.assert_close(outputs[2], a_ok * 2.0)
+    assert model.eager_calls == [["image_embeds"]]
+
+    audio_mgr = multi_mgr.get_tower_manager("audio")
+    vision_mgr = multi_mgr.get_tower_manager("video")
+    assert audio_mgr is not None and vision_mgr is not None
+    assert audio_mgr.graph_hits == 1
+    assert audio_mgr.graph_misses == 0
+    assert vision_mgr.graph_hits == 0
+    assert vision_mgr.graph_misses == 1

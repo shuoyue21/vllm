@@ -4,7 +4,7 @@
 
 import itertools
 import math
-from collections.abc import Hashable
+from collections.abc import Hashable, Sequence
 from dataclasses import dataclass
 from typing import Any, TypeAlias
 
@@ -83,6 +83,8 @@ class EncoderCudaGraphManager:
         device: torch.device,
         dtype: torch.dtype,
         model: SupportsEncoderCudaGraph,
+        *,
+        config: EncoderCudaGraphConfig | None = None,
     ):
         """Initialize CUDA graph manager with provided token budgets
         and max batch size."""
@@ -90,7 +92,9 @@ class EncoderCudaGraphManager:
         self.device = device
         self.dtype = dtype
         self.model = model
-        self.config: EncoderCudaGraphConfig = model.get_encoder_cudagraph_config()
+        self.config: EncoderCudaGraphConfig = (
+            config if config is not None else model.get_encoder_cudagraph_config()
+        )
 
         comp_config = vllm_config.compilation_config
         user_budgets = comp_config.encoder_cudagraph_token_budgets
@@ -151,10 +155,10 @@ class EncoderCudaGraphManager:
                 )
 
             if user_max_vision_items > 0:
-                # User provided max_vision_items only; adjust auto-inferred
-                # budgets so min(budgets) >= max_batch_size.
-                self.max_batch_size = user_max_vision_items
-                effective_min = max(min_budget, user_max_vision_items)
+                # User provided max_vision_items only; cap at max_budget and
+                # adjust auto-inferred budgets so min(budgets) >= max_batch_size.
+                self.max_batch_size = min(user_max_vision_items, max_budget)
+                effective_min = max(min_budget, self.max_batch_size)
                 self.token_budgets = self._generate_budgets(
                     effective_min,
                     max_budget,
@@ -862,12 +866,15 @@ class EncoderCudaGraphManager:
     def execute(
         self,
         mm_kwargs: dict[str, Any],
+        modality: str | None = None,
     ) -> list[torch.Tensor]:
         """Execute encoder using CUDA graph with optional DP.
 
         Args:
             mm_kwargs: Multimodal keyword arguments containing the
                 input tensor and grid dimensions.
+            modality: Unused for single-tower managers; accepted for interface
+                parity with `MultiTowerEncoderCudaGraphManager`.
 
         Returns:
             List of encoder outputs (one per item).
@@ -922,4 +929,145 @@ class EncoderCudaGraphManager:
             "hit_rate": hit_rate,
             "num_budgets": num_budgets,
             "token_budgets": self.token_budgets,
+        }
+
+
+class MultiTowerEncoderCudaGraphManager:
+    """Orchestrates per-tower `EncoderCudaGraphManager` instances sharing one pool."""
+
+    def __init__(
+        self,
+        vllm_config: VllmConfig,
+        device: torch.device,
+        dtype: torch.dtype,
+        towers: Sequence[SupportsEncoderCudaGraph],
+    ):
+        seen_tower_ids: set[int] = set()
+        managers: list[EncoderCudaGraphManager] = []
+        modality_to_manager: dict[str, EncoderCudaGraphManager] = {}
+
+        for tower in towers:
+            tower_id = id(tower)
+            if tower_id in seen_tower_ids:
+                continue
+            seen_tower_ids.add(tower_id)
+
+            config = tower.get_encoder_cudagraph_config()
+            if not config.modalities:
+                continue
+
+            seen_tower_modalities: set[str] = set()
+            for modality in config.modalities:
+                if modality in modality_to_manager or modality in seen_tower_modalities:
+                    raise ValueError(
+                        f"Duplicate encoder CUDA graph modality {modality!r}."
+                    )
+                seen_tower_modalities.add(modality)
+
+            mgr = EncoderCudaGraphManager(
+                vllm_config=vllm_config,
+                device=device,
+                dtype=dtype,
+                model=tower,
+                config=config,
+            )
+            for modality in config.modalities:
+                modality_to_manager[modality] = mgr
+            managers.append(mgr)
+
+        self.managers: tuple[EncoderCudaGraphManager, ...] = tuple(managers)
+        self._modality_to_manager: dict[str, EncoderCudaGraphManager] = (
+            modality_to_manager
+        )
+        self.graph_pool: Any | None = None
+
+    def get_tower_manager(self, modality: str) -> EncoderCudaGraphManager | None:
+        """Return the tower manager handling `modality`, or None if unsupported."""
+        return self._modality_to_manager.get(modality)
+
+    def supports_modality(self, modality: str) -> bool:
+        """Check if any active tower handles `modality`."""
+        return modality in self._modality_to_manager
+
+    def supports_batch(self, modality: str, mm_kwargs: dict[str, Any]) -> bool:
+        """Check if `modality`'s tower is captured and can run this batch."""
+        mgr = self._modality_to_manager.get(modality)
+        return (
+            mgr is not None
+            and mgr.is_captured()
+            and mgr.supports_batch(modality, mm_kwargs)
+        )
+
+    def is_captured(self) -> bool:
+        """Return whether any active tower has captured graphs."""
+        return any(m.is_captured() for m in self.managers)
+
+    def capture(self, graph_pool: Any) -> None:
+        """Capture graphs for all active towers, sharing `graph_pool`."""
+        if not self.managers:
+            logger.info("Encoder CUDA graph capture skipped: no supported modalities.")
+            return
+
+        self.graph_pool = graph_pool
+        for mgr in self.managers:
+            mgr.capture(graph_pool=graph_pool)
+
+        logger.info(
+            "Multi-tower encoder CUDA graph capture complete. "
+            "Captured %d graphs across %d towers.",
+            self.get_num_graphs_to_capture(),
+            len(self.managers),
+        )
+
+    def clear(self) -> None:
+        """Release captured graphs and buffers for all towers."""
+        for mgr in self.managers:
+            mgr.clear()
+        self.graph_pool = None
+
+    def get_num_graphs_to_capture(self) -> int:
+        """Return total number of graphs across all unique active towers."""
+        return sum(m.get_num_graphs_to_capture() for m in self.managers)
+
+    def execute(
+        self,
+        mm_kwargs: dict[str, Any],
+        modality: str | None = None,
+    ) -> list[torch.Tensor]:
+        """Dispatch execution to the tower manager handling `modality`."""
+        if modality is None:
+            raise ValueError(
+                "modality must be specified when executing "
+                "MultiTowerEncoderCudaGraphManager."
+            )
+        mgr = self._modality_to_manager.get(modality)
+        if mgr is None:
+            raise ValueError(f"Unsupported encoder CUDA graph modality: {modality!r}")
+        return mgr.execute(mm_kwargs, modality=modality)
+
+    @property
+    def graph_hits(self) -> int:
+        return sum(m.graph_hits for m in self.managers)
+
+    @property
+    def graph_misses(self) -> int:
+        return sum(m.graph_misses for m in self.managers)
+
+    def get_cumulative_stats(self) -> dict[str, Any]:
+        """Get cumulative CUDA graph statistics aggregated across all towers."""
+        graph_hits = self.graph_hits
+        graph_misses = self.graph_misses
+        total_requests = graph_hits + graph_misses
+        hit_rate = graph_hits / total_requests if total_requests > 0 else 0.0
+        towers = {
+            ",".join(m.config.modalities): m.get_cumulative_stats()
+            for m in self.managers
+        }
+        num_budgets = sum(stats["num_budgets"] for stats in towers.values())
+        return {
+            "graph_hits": graph_hits,
+            "graph_misses": graph_misses,
+            "hit_rate": hit_rate,
+            "num_budgets": num_budgets,
+            "towers": towers,
         }
