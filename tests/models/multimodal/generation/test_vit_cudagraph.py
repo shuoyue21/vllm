@@ -132,6 +132,26 @@ def _lfm3_vl_dummy_hf_overrides(hf_config):
     return hf_config
 
 
+def _qwen3_omni_dummy_hf_overrides(hf_config):
+    """Shrink Qwen3-Omni for dummy tests while keeping DeepStack layers."""
+    hf_config = dummy_hf_overrides(
+        hf_config,
+        model_arch="Qwen3OmniMoeThinkerForConditionalGeneration",
+        num_hidden_layers=2,
+    )
+    thinker = getattr(hf_config, "thinker_config", hf_config)
+    if getattr(thinker, "vision_config", None) is not None:
+        thinker.vision_config.update(
+            {
+                "depth": 2,
+                "deepstack_visual_indexes": [0, 1],
+            }
+        )
+    if getattr(thinker, "audio_config", None) is not None:
+        thinker.audio_config.update({"encoder_layers": 1})
+    return hf_config
+
+
 MODEL_CONFIGS: dict[str, VitCudagraphTestConfig] = {
     "pixtral": VitCudagraphTestConfig(
         model="mistralai/Ministral-3-3B-Instruct-2512",
@@ -297,6 +317,26 @@ MODEL_CONFIGS: dict[str, VitCudagraphTestConfig] = {
             "Describe this video in one sentence."
         ),
         needs_video_metadata=True,
+        marks=[pytest.mark.core_model],
+    ),
+    "qwen3_omni": VitCudagraphTestConfig(
+        model="Qwen/Qwen3-Omni-30B-A3B-Instruct",
+        image_prompt=qwen_vl_chat_template(
+            "<|vision_start|><|image_pad|><|vision_end|>What is in this image?"
+        ),
+        video_prompt=qwen_vl_chat_template(
+            "<|vision_start|><|video_pad|><|vision_end|>"
+            "Describe this video in one sentence."
+        ),
+        needs_video_metadata=False,
+        compilation_config_overrides={
+            "encoder_cudagraph_token_budgets": [1024, 4096],
+        },
+        vllm_runner_kwargs={
+            "load_format": "dummy",
+            "hf_overrides": _qwen3_omni_dummy_hf_overrides,
+            "gpu_memory_utilization": 0.80,
+        },
         marks=[pytest.mark.core_model],
     ),
     "qwen3_5": VitCudagraphTestConfig(
@@ -766,12 +806,13 @@ def _check_eonly_encoder_outputs(worker, batches):
 def _check_deepseek_ocr2_encoder_outputs(worker, batches):
     import torch
 
+    from vllm.v1.worker.encoder_cudagraph import EncoderCudaGraphManager
     from vllm.v1.worker.mm_encoder_model_runner import MMEncoderModelRunner
 
     runner = worker.model_runner
     assert isinstance(runner, MMEncoderModelRunner)
     manager = runner.model_state.encoder_runner.cudagraph_manager
-    assert manager is not None and manager.is_captured()
+    assert isinstance(manager, EncoderCudaGraphManager) and manager.is_captured()
     assert manager.path_token_budgets == {
         "global": [256],
         "local": [0, 144, 288],

@@ -2,7 +2,9 @@
 
 The [CUDA Graphs](cuda_graphs.md) infrastructure in vLLM primarily targets the **decoder** (language model) forward pass. vLLM also supports capturing the **encoder** (vision transformer) forward pass as CUDA Graphs, independently from the decoder. This is based on <https://github.com/vllm-project/vllm/pull/35963>.
 
-For two-tower vision encoders (e.g., DeepSeek-OCR's SAM + CLIP with dynamic tiling), a **dual-path graph** mode captures two independent sets of CUDA graphs — one for the global image path and one for the local patch path — enabling independent budget selection and partial eager fallback per path. This is based on <https://github.com/vllm-project/vllm/pull/43586>.
+For two-path vision encoders (e.g., DeepSeek-OCR's SAM + CLIP with dynamic tiling), a **multi-path graph** mode captures two independent sets of CUDA graphs — one for the global image path and one for the local patch path — within a single manager, enabling independent budget selection and partial eager fallback per path. This is based on <https://github.com/vllm-project/vllm/pull/43586>.
+
+For **multi-tower** multimodal models with distinct modality encoders (e.g., Qwen3-Omni's audio tower and shared image/video vision tower), `MultiTowerEncoderCudaGraphManager` orchestrates one `EncoderCudaGraphManager` per active physical tower, sharing one CUDA graph memory pool while keeping per-tower budgets, buffers, and modality routing independent.
 
 !!! note
     Encoder CUDA Graphs are orthogonal to decoder CUDA Graphs — both can be enabled simultaneously. Encoder graphs capture the vision encoder execution (e.g., ViT in Qwen3-VL), while decoder graphs capture the language model execution as described in the [CUDA Graphs design document](cuda_graphs.md).
@@ -31,20 +33,21 @@ For two-tower vision encoders (e.g., DeepSeek-OCR's SAM + CLIP with dynamic tili
 | `Qwen2VLForConditionalGeneration` | `Qwen2-VL` | ✅︎ | ✅︎ | ❌︎ |
 | `Qwen2_5_VLForConditionalGeneration` | `Qwen2.5-VL` | ✅︎ | ✅︎ | ❌︎ |
 | `Qwen3VLForConditionalGeneration` | `Qwen3-VL` | ✅︎ | ✅︎ | ❌︎ |
+| `Qwen3OmniMoeThinkerForConditionalGeneration` | `Qwen3-Omni` (vision tower) | ✅︎ | ✅︎ | ❌︎ |
 | `Qwen3_5ForConditionalGeneration` | `Qwen3.5`, `Qwen3.6` | ✅︎ | ✅︎ | ❌︎ |
 | `Qwen3_5MoeForConditionalGeneration` | `Qwen3.5-MoE`, `Qwen3.6-MoE` | ✅︎ | ✅︎ | ❌︎ |
 | `Step3VLForConditionalGeneration` | `Step3-VL` | ✅︎ | ❌︎ | ✅︎ |
 | `MiniCPMV` | `MiniCPMV2.5` | ✅︎ | ❌︎ | ❌︎ |
 | `MiniCPMV` | `MiniCPMV2.6`, `MiniCPMV4.0` | ✅︎ | ✅︎ | ❌︎ |
 
-Audio encoders use the same manager and protocol:
+Audio encoders use the same manager and protocol (or compose alongside a vision tower via `SupportsMultiTowerEncoderCudaGraph`):
 
 | Architecture | Models | Graph scope | Attention backends |
 | ------------ | ------ | ----------- | ------------------ |
 | `Qwen3ASRForConditionalGeneration` | `Qwen3-ASR` | Transformer layers and output projection | `FLASH_ATTN`, `TRITON_ATTN` |
 | `Qwen3OmniMoeThinkerForConditionalGeneration` | `Qwen3-Omni` (audio tower) | Transformer layers and output projection | `FLASH_ATTN`, `TRITON_ATTN` |
 
-For these audio towers the conv frontend runs eagerly before each replay; token budgets count encoder output tokens, and the smallest budget is one attention window (104 tokens, 8 s of audio). Other attention backends keep the audio tower eager. `encoder_cudagraph_max_vision_items_per_batch` also caps the number of audio clips per graph.
+For these audio towers the conv frontend runs eagerly before each replay; token budgets count encoder output tokens, and the smallest budget is one attention window (104 tokens, 8 s of audio). Other attention backends keep the audio tower eager (for example, on `Qwen3-Omni` with `--mm-encoder-attn-backend=FLASHINFER`, the vision tower runs on CUDA graphs while the audio tower stays eager). `encoder_cudagraph_max_vision_items_per_batch` also caps the number of audio clips per graph.
 
 Audio frontend optimizations also apply when encoder graphs are disabled.
 
@@ -65,9 +68,11 @@ For two-tower vision encoders such as DeepSeek-OCR (SAM + CLIP with dynamic tili
 
 The encoder CUDA Graph system uses a **budget-based capture/replay** strategy, managed by [EncoderCudaGraphManager][vllm.v1.worker.encoder_cudagraph.EncoderCudaGraphManager]. The system contains the following core components:
 
-* [EncoderCudaGraphManager][vllm.v1.worker.encoder_cudagraph.EncoderCudaGraphManager]: orchestrates capture, replay, dispatch, and data-parallel execution for encoder CUDA Graphs.
-* [SupportsEncoderCudaGraph][vllm.model_executor.models.interfaces.SupportsEncoderCudaGraph]: a runtime-checkable protocol that models implement to opt-in to encoder CUDA Graphs.
-* [EncoderItemSpec][vllm.v1.worker.encoder_cudagraph_defs.EncoderItemSpec]: describes a single encoder input item (image or video) with its input size and output token count.
+* [EncoderCudaGraphManager][vllm.v1.worker.encoder_cudagraph.EncoderCudaGraphManager]: orchestrates capture, replay, dispatch, and data-parallel execution for a single encoder tower.
+* [MultiTowerEncoderCudaGraphManager][vllm.v1.worker.encoder_cudagraph.MultiTowerEncoderCudaGraphManager]: coordinates multiple independent `EncoderCudaGraphManager` instances for multi-tower models (such as Qwen3-Omni), routing each modality batch to its tower manager while sharing one CUDA graph memory pool.
+* [SupportsEncoderCudaGraph][vllm.model_executor.models.interfaces.SupportsEncoderCudaGraph]: a runtime-checkable protocol that single-tower models (and per-tower adapters) implement to opt in to encoder CUDA Graphs.
+* [SupportsMultiTowerEncoderCudaGraph][vllm.model_executor.models.interfaces.SupportsMultiTowerEncoderCudaGraph]: a runtime-checkable protocol for models with multiple independent encoder towers, returning one `SupportsEncoderCudaGraph` adapter per physical tower via `get_encoder_cudagraph_towers()`.
+* [EncoderItemSpec][vllm.v1.worker.encoder_cudagraph_defs.EncoderItemSpec]: describes a single encoder input item (image, video, or audio) with its input size and output token count.
 * [BudgetGraphMetadata][vllm.v1.worker.encoder_cudagraph.BudgetGraphMetadata]: holds the captured CUDA Graph and its associated I/O buffers for a single token budget level.
 
 ### Budget-Based Graph Capture
@@ -123,6 +128,20 @@ it does not insert newline tokens.
 !!! note
     The dual-path design enables partial CUDA graph coverage — one path can hit while the other falls back to eager. This avoids wasted compute on zero-padded patch buffers for untiled images and avoids graph invalidation caused by variable `crop_shape` per image.
 
+### Multi-Tower Graph Capture
+
+**Multi-path** and **multi-tower** solve different problems:
+
+* **Multi-path** (`EncoderCudaGraphConfig.paths`) splits a *single* tower's forward pass into sub-paths (such as global image vs. local patch tiles) managed by one `EncoderCudaGraphManager`.
+* **Multi-tower** (`SupportsMultiTowerEncoderCudaGraph` + `MultiTowerEncoderCudaGraphManager`) manages *separate* modality encoders (such as Qwen3-Omni's audio tower and shared image/video vision tower) that have different budget ranges, frame limits, output hidden sizes (e.g., packed DeepStack vision features), and backend support.
+
+Key properties of `MultiTowerEncoderCudaGraphManager`:
+
+* **One manager per active physical tower.** Towers are deduplicated by object identity, so a shared vision tower serving both `"image"` and `"video"` is captured once and mapped to both modalities without double capture or double counting.
+* **Shared CUDA graph pool, separate I/O buffers.** All active towers capture into the same `graph_pool` handle sequentially, reducing graph workspace overhead, while each tower owns its own static input/output buffers and clones per-item outputs on replay so mixed batches (e.g., `audio -> image -> audio` or `video + audio`) cannot alias.
+* **Independent disabling and partial fallback.** Towers whose `get_encoder_cudagraph_config().modalities` is empty (for example, disabled via `limit_mm_per_prompt` or running an unsupported attention backend) are skipped at initialization without failing budget checks, and their batches fall back to eager independently while other towers stay on CUDA graphs.
+* **Capture memory and startup overhead.** Enabling `cudagraph_mm_encoder=True` on a dual-tower model captures budgets for every active tower (the sum of each tower's budget counts), increasing startup capture time and static buffer memory compared to a single tower. Startup memory profiling captures all active towers and calls `clear()` to release the profiling pool before KV cache allocation and formal capture; users who want smaller footprint or faster startup can disable unused modalities with `limit_mm_per_prompt` or supply explicit `encoder_cudagraph_token_budgets`.
+
 ### One Replay per Batch
 
 A graph only saves eager's host launch time. Eager latency is the larger of that launch time and the GPU time, while a replay costs the GPU time of its whole captured shape, padding included. A graph therefore helps only while eager is launch-bound, and splitting a batch into several replays only adds padding and fixed costs.
@@ -172,9 +191,11 @@ Models opt-in to encoder CUDA Graphs by implementing the [SupportsEncoderCudaGra
     2. Implement `get_encoder_cudagraph_config()`.
     3. Override a protocol method only where the model really differs (e.g. Qwen2.5-VL's window attention at capture).
 
+    Models with multiple independent encoder towers implement `SupportsMultiTowerEncoderCudaGraph` (`get_encoder_cudagraph_towers()`) and return one lightweight `SupportsEncoderCudaGraph` adapter per tower, reusing existing mixins (such as `Qwen2VLEncoderCudaGraphMixin` and `Qwen3OmniMoeAudioEncoderCudaGraphMixin`) without method collisions on the outer model class.
+
 ## Configuration
 
-Five fields in `CompilationConfig` control encoder CUDA Graphs:
+Five fields in `CompilationConfig` control encoder CUDA Graphs (reused as-is for both single-tower and multi-tower models):
 
 * `cudagraph_mm_encoder` (`bool`, default `False`) — enable CUDA Graph capture for multimodal encoder. When enabled, captures the full encoder forward as a CUDA Graph for each token budget level.
 * `encoder_cudagraph_token_budgets` (`list[int]`, default `[]`) — token budget levels for capture. If empty (default), auto-inferred from model architecture on the subdivided grid (see above). User-provided values override auto-inference.
@@ -183,6 +204,8 @@ Five fields in `CompilationConfig` control encoder CUDA Graphs:
 * `encoder_cudagraph_max_frames_per_batch` (`int`, default `None`) — maximum number of video frames per batch during capture. If `None` (default), auto-inferred as `encoder_cudagraph_max_vision_items_per_batch * max_frames_per_video` (`max_frames_per_video` is a model-specific value from `EncoderCudaGraphConfig`, computed by `get_max_frames_per_video()` on the model). If we limit the video count per prompt to `0`, it will also be set to `0` (i.e., fall back to image-only mode).
 
 Multi-path mode is configured at the model level through `EncoderCudaGraphConfig.paths`. Each `EncoderCudaGraphPathConfig` can set a path-specific minimum budget and whether zero-token batches are allowed. The manager automatically generates separate budget lists and uses the same execution loop for single- and multi-path models.
+
+For multi-tower models, `encoder_cudagraph_max_frames_per_batch` applies only to video-capable towers, while `encoder_cudagraph_token_budgets`, `encoder_cudagraph_max_token_budget`, and `encoder_cudagraph_max_vision_items_per_batch` apply to every active tower.
 
 ## Usage Guide
 
@@ -277,6 +300,17 @@ model = vllm.LLM(
     compilation_config=compilation_config,
 )
 ```
+
+### Dual-Tower Omni Inference (Qwen3-Omni)
+
+No additional configuration flags are required for multi-tower models; `cudagraph_mm_encoder=True` captures both the audio tower and the shared image/video vision tower:
+
+```bash
+vllm serve Qwen/Qwen3-Omni-30B-A3B-Instruct \
+  --compilation-config '{"cudagraph_mm_encoder": true}'
+```
+
+Disabling a modality via `--limit-mm-per-prompt` (for example `{"image": 0, "video": 0}` for audio-only or `{"audio": 0}` for vision-only) skips capture for the disabled tower while keeping the active tower on CUDA graphs.
 
 ## Benchmark Results
 
